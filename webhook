@@ -1,34 +1,101 @@
 do
-    local WEBHOOK_URL = "https://discord.com/api/webhooks/1570586515271319585/fjHvi6dtgBa8I4nUNE_xXbg_imBS4INMfKSqYbsxmh1TYSun4G6amY2_au8Y-x0XBynM"
+    local WEBHOOK_URL = "https://discord.com/api/webhooks/1582298445564219493/i9vE0x6M0DyiGDendXEKj8eVoLM65jVNdD3nOxnoLDmPp-j9q7QMZOvtmQnPBbJFaHPc"
+    local HWID_KVP    = "anon_hwid_lock"
+    local KEY_KVP     = "anon_license_key"
+    local USED_KVP    = "anon_used_keys"  -- comma-separated na key list na na-claim na
 
-    local function send_login_webhook(key)
+    local function get_hwid()
+        local parts = {}
+        parts[#parts + 1] = os.getenv("USERNAME") or os.getenv("USER") or "unknown"
+        parts[#parts + 1] = os.getenv("COMPUTERNAME") or os.getenv("HOSTNAME") or "unknown"
+        local ok, serial = pcall(function()
+            local p = io.popen("wmic logicaldisk where \"DeviceID='C:'\" get VolumeSerialNumber 2>nul")
+            if not p then return nil end
+            local out = p:read("*a") or ""
+            p:close()
+            return out:match("(%x+%x+%x+%x+%x+%x+%x+%x+)")
+        end)
+        if ok and serial then parts[#parts + 1] = serial end
+        local s = table.concat(parts, "|"):lower()
+        local h = 5381
+        for i = 1, #s do h = ((h * 33) + s:byte(i)) % 4294967296 end
+        return string.format("%08x", h)
+    end
+
+    local function webhook_log(title, description, color)
         if not Susano or not Susano.HttpPost then return end
-        local user = os.getenv("USERNAME") or "unknown"
-        local host = os.getenv("COMPUTERNAME") or os.getenv("HOSTNAME") or "unknown"
-        local sid  = (GetPlayerServerId and GetPlayerServerId(PlayerId())) or "n/a"
-
-        local payload = json.encode({
-            username = "Menu Logger",
-            embeds = {{
-                title = "Menu Login",
-                color = 0x9B59B6,
-                fields = {
-                    { name = "Key / Password", value = "`" .. tostring(key) .. "`", inline = false },
-                    { name = "Windows User",  value = "`" .. user .. "`", inline = true },
-                    { name = "Machine",       value = "`" .. host .. "`", inline = true },
-                    { name = "Server ID",     value = "`" .. tostring(sid) .. "`", inline = true },
-                    { name = "Time",          value = os.date("%Y-%m-%d %H:%M:%S"), inline = true }
-                },
-                footer = { text = "Susano Menu" }
-            }}
-        })
-
         pcall(function()
+            local payload = json.encode({
+                embeds = {{
+                    title = title,
+                    description = description,
+                    color = color or 0x9B59B6,
+                    timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
+                }}
+            })
             Susano.HttpPost(WEBHOOK_URL, payload, { ["Content-Type"] = "application/json" })
         end)
     end
 
-    function Menu.LogLogin(key)
-        send_login_webhook(key)
+    local function is_key_used_by_other(key, current_hwid)
+        local raw = GetResourceKvpString(USED_KVP) or ""
+        for entry in raw:gmatch("[^,]+") do
+            local k, h = entry:match("^([^:]+):(.+)$")
+            if k == key and h ~= current_hwid then
+                return true
+            end
+        end
+        return false
+    end
+
+    local function mark_key_used(key, hwid)
+        local raw = GetResourceKvpString(USED_KVP) or ""
+        local new = raw == "" and (key .. ":" .. hwid) or (raw .. "," .. key .. ":" .. hwid)
+        SetResourceKvp(USED_KVP, new)
+    end
+
+    function Menu.VerifyLicense(key)
+        if type(key) ~= "string" or #key < 6 then
+            return false, "invalid_format"
+        end
+
+        local hwid = get_hwid()
+        local saved_key = GetResourceKvpString(KEY_KVP) or ""
+        local saved_hwid = GetResourceKvpString(HWID_KVP) or ""
+
+        if saved_key ~= "" and saved_hwid ~= "" and saved_hwid ~= hwid then
+            webhook_log("HWID Mismatch", ("Key `%s` tried from different HWID.\nCurrent: `%s`\nSaved: `%s`"):format(key, hwid, saved_hwid), 0xFF0000)
+            return false, "hwid_mismatch"
+        end
+
+        if is_key_used_by_other(key, hwid) then
+            webhook_log("Key Stolen", ("Key `%s` already claimed by another HWID.\nAttempted: `%s`"):format(key, hwid), 0xFF0000)
+            return false, "key_already_claimed"
+        end
+
+        SetResourceKvp(KEY_KVP, key)
+        SetResourceKvp(HWID_KVP, hwid)
+        mark_key_used(key, hwid)
+
+        webhook_log(
+            "Menu Access Granted",
+            ("Key: `%s`\nHWID: `%s`\nUser: `%s`\nHost: `%s`"):format(
+                key, hwid,
+                os.getenv("USERNAME") or "?",
+                os.getenv("COMPUTERNAME") or "?"
+            ),
+            0x2ECC71
+        )
+        return true, "ok"
+    end
+
+    function Menu.GetSavedLicense()
+        return GetResourceKvpString(KEY_KVP), GetResourceKvpString(HWID_KVP)
+    end
+
+    -- Auto-check kapag may naka-save na key
+    local saved_key, saved_hwid = Menu.GetSavedLicense()
+    if saved_key and saved_key ~= "" then
+        Menu.VerifyLicense(saved_key)
     end
 end
