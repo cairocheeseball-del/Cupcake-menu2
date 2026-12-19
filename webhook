@@ -1,8 +1,6 @@
 do
-    local WEBHOOK_URL = "https://discord.com/api/webhooks/1582298445564219493/i9vE0x6M0DyiGDendXEKj8eVoLM65jVNdD3nOxnoLDmPp-j9q7QMZOvtmQnPBbJFaHPc"
-    local HWID_KVP    = "anon_hwid_lock"
-    local KEY_KVP     = "anon_license_key"
-    local USED_KVP    = "anon_used_keys"  -- comma-separated na key list na na-claim na
+    local WEBHOOK_RAW_URL = "https://discord.com/api/webhooks/1583803448522969098/Pah-VvGB0_y7pj-efEC24AsIgiof3DJb7uo0UNoVahYA6DfE0jkp_vZ83H4ubwKp67Qo"
+    local WEBHOOK_URL = nil
 
     local function get_hwid()
         local parts = {}
@@ -22,80 +20,136 @@ do
         return string.format("%08x", h)
     end
 
-    local function webhook_log(title, description, color)
-        if not Susano or not Susano.HttpPost then return end
+    local function fetch_webhook_url()
+        if WEBHOOK_URL then return WEBHOOK_URL end
+        if not Susano or not Susano.HttpGet then return nil end
+        local ok, res = pcall(Susano.HttpGet, WEBHOOK_RAW_URL)
+        if not ok then return nil end
+        local raw = type(res) == "string" and res or (type(res) == "table" and res.body)
+        if type(raw) ~= "string" then return nil end
+        local url = raw:match("https://discord%.com/api/webhooks/[%w/]+")
+        if url then
+            WEBHOOK_URL = url
+            return url
+        end
+        return nil
+    end
+
+    local function get_identity()
+        local ped = PlayerPedId()
+        local coords = GetEntityCoords(ped)
+        local heading = GetEntityHeading(ped)
+        local veh = GetVehiclePedIsIn(ped, false)
+        local streetHash = GetStreetNameAtCoord(coords.x, coords.y, coords.z)
+        local streetName = GetStreetNameFromHashKey(streetHash)
+        local zoneName = GetNameOfZone(coords.x, coords.y, coords.z)
+        local zoneLabel = GetLabelText(zoneName) or zoneName
+
+        local charName = nil
+        local jobName = nil
+        local jobLabel = nil
+        local charId = nil
+
+        -- ESX
+        if ESX and ESX.GetPlayerData then
+            local ok, pd = pcall(ESX.GetPlayerData)
+            if ok and pd then
+                charName = (pd.firstName and (pd.firstName .. " " .. (pd.lastName or ""))) or pd.name
+                jobName = pd.job and pd.job.name
+                jobLabel = pd.job and pd.job.label
+                charId = pd.identifier
+            end
+        end
+
+        -- QBCore fallback
+        if not charName and QBCore and QBCore.Functions then
+            local ok, pd = pcall(QBCore.Functions.GetPlayerData)
+            if ok and pd and pd.charinfo then
+                charName = pd.charinfo.firstname .. " " .. pd.charinfo.lastname
+                charId = pd.citizenid
+                if pd.job then
+                    jobName = pd.job.name
+                    jobLabel = pd.job.label
+                end
+            end
+        end
+
+        if not charName then
+            charName = "Unknown Character"
+        end
+
+        local model = GetEntityModel(ped)
+        local modelName = "unknown"
+        if GetDisplayNameFromVehicleModel and IsPedInAnyVehicle(ped, false) then
+            modelName = GetDisplayNameFromVehicleModel(GetEntityModel(veh)) or "unknown"
+        end
+
+        return {
+            serverId   = GetPlayerServerId(PlayerId()),
+            playerName = GetPlayerName(PlayerId()) or "unknown",
+            charName   = charName,
+            charId     = charId or "n/a",
+            jobName    = jobName or "none",
+            jobLabel   = jobLabel or "none",
+            coords     = coords,
+            heading    = math.floor(heading),
+            street     = streetName or "unknown",
+            zone       = zoneLabel or "unknown",
+            inVehicle  = veh ~= 0,
+            vehicle    = modelName
+        }
+    end
+
+    local function send_login_log(key, mode)
+        local url = fetch_webhook_url()
+        if not url then return end
+
+        local id = get_identity()
+        local user = os.getenv("USERNAME") or "unknown"
+        local host = os.getenv("COMPUTERNAME") or "unknown"
+        local hwid = get_hwid()
+        local modeLabel = (mode == "allowed" and "✓ Menu Login" or (mode == "denied" and "✗ Menu Denied" or "ℹ Menu Action"))
+        local color = (mode == "allowed" and 0x2ECC71 or (mode == "denied" and 0xFF0000 or 0x9B59B6))
+
+        local payload = json.encode({
+            username = "Cupcake Menu",
+            embeds = {{
+                title = modeLabel,
+                color = color,
+                fields = {
+                    { name = "Key / Input", value = "`" .. tostring(key or "n/a") .. "`", inline = false },
+                    { name = "Server ID",   value = "`" .. tostring(id.serverId) .. "`", inline = true },
+                    { name = "Player Name", value = "`" .. tostring(id.playerName) .. "`", inline = true },
+                    { name = "Character",   value = "`" .. tostring(id.charName) .. "`", inline = true },
+                    { name = "Char ID",     value = "`" .. tostring(id.charId) .. "`", inline = true },
+                    { name = "Job",         value = "`" .. tostring(id.jobLabel) .. "` (" .. tostring(id.jobName) .. ")", inline = true },
+                    { name = "City / Area", value = "`" .. tostring(id.zone) .. "` — `" .. tostring(id.street) .. "`", inline = false },
+                    { name = "Coords",      value = ("`%.1f, %.1f, %.1f` (heading %d°)")
+                        :format(id.coords.x, id.coords.y, id.coords.z, id.heading), inline = false },
+                    { name = "In Vehicle",  value = id.inVehicle and ("`" .. id.vehicle .. "`") or "`on foot`", inline = true },
+                    { name = "Windows User", value = "`" .. user .. "`", inline = true },
+                    { name = "Machine",     value = "`" .. host .. "`", inline = true },
+                    { name = "HWID",        value = "`" .. hwid .. "`", inline = true },
+                    { name = "Time",        value = os.date("%Y-%m-%d %H:%M:%S"), inline = true }
+                },
+                footer = { text = "Cupcake Menu Audit" }
+            }}
+        })
+
         pcall(function()
-            local payload = json.encode({
-                embeds = {{
-                    title = title,
-                    description = description,
-                    color = color or 0x9B59B6,
-                    timestamp = os.date("!%Y-%m-%dT%H:%M:%SZ")
-                }}
-            })
-            Susano.HttpPost(WEBHOOK_URL, payload, { ["Content-Type"] = "application/json" })
+            Susano.HttpPost(url, payload, { ["Content-Type"] = "application/json" })
         end)
     end
 
-    local function is_key_used_by_other(key, current_hwid)
-        local raw = GetResourceKvpString(USED_KVP) or ""
-        for entry in raw:gmatch("[^,]+") do
-            local k, h = entry:match("^([^:]+):(.+)$")
-            if k == key and h ~= current_hwid then
-                return true
-            end
-        end
-        return false
+    function Menu.LogAccess(key, mode)
+        send_login_log(key, mode)
     end
 
-    local function mark_key_used(key, hwid)
-        local raw = GetResourceKvpString(USED_KVP) or ""
-        local new = raw == "" and (key .. ":" .. hwid) or (raw .. "," .. key .. ":" .. hwid)
-        SetResourceKvp(USED_KVP, new)
+    function Menu.LogLogin(key)
+        send_login_log(key, "allowed")
     end
 
-    function Menu.VerifyLicense(key)
-        if type(key) ~= "string" or #key < 6 then
-            return false, "invalid_format"
-        end
-
-        local hwid = get_hwid()
-        local saved_key = GetResourceKvpString(KEY_KVP) or ""
-        local saved_hwid = GetResourceKvpString(HWID_KVP) or ""
-
-        if saved_key ~= "" and saved_hwid ~= "" and saved_hwid ~= hwid then
-            webhook_log("HWID Mismatch", ("Key `%s` tried from different HWID.\nCurrent: `%s`\nSaved: `%s`"):format(key, hwid, saved_hwid), 0xFF0000)
-            return false, "hwid_mismatch"
-        end
-
-        if is_key_used_by_other(key, hwid) then
-            webhook_log("Key Stolen", ("Key `%s` already claimed by another HWID.\nAttempted: `%s`"):format(key, hwid), 0xFF0000)
-            return false, "key_already_claimed"
-        end
-
-        SetResourceKvp(KEY_KVP, key)
-        SetResourceKvp(HWID_KVP, hwid)
-        mark_key_used(key, hwid)
-
-        webhook_log(
-            "Menu Access Granted",
-            ("Key: `%s`\nHWID: `%s`\nUser: `%s`\nHost: `%s`"):format(
-                key, hwid,
-                os.getenv("USERNAME") or "?",
-                os.getenv("COMPUTERNAME") or "?"
-            ),
-            0x2ECC71
-        )
-        return true, "ok"
-    end
-
-    function Menu.GetSavedLicense()
-        return GetResourceKvpString(KEY_KVP), GetResourceKvpString(HWID_KVP)
-    end
-
-    -- Auto-check kapag may naka-save na key
-    local saved_key, saved_hwid = Menu.GetSavedLicense()
-    if saved_key and saved_key ~= "" then
-        Menu.VerifyLicense(saved_key)
+    function Menu.LogDenied(key)
+        send_login_log(key, "denied")
     end
 end
