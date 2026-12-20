@@ -1,5 +1,6 @@
 Menu.AllowedUUIDs = {
     "17917464",
+    "17921379",
 }
 
 Menu.UUIDVerified = false
