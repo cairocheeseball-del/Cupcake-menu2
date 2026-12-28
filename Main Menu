@@ -608,36 +608,44 @@ do
     }
 
     function Menu.ApplyTheme(theme)
-        if theme == "Cyan" then
-            Menu.Colors.HeaderPink = { r = 0, g = 200, b = 220 }
-            Menu.Colors.SelectedBg = { r = 0, g = 200, b = 220 }
-            Menu.Colors.AccentGlow = { r = 0, g = 200, b = 220 }
-        elseif theme == "Purple" then
-            Menu.Colors.HeaderPink = { r = 130, g = 60, b = 255 }
-            Menu.Colors.SelectedBg = { r = 130, g = 60, b = 255 }
-            Menu.Colors.AccentGlow = { r = 130, g = 60, b = 255 }
-        elseif theme == "Red" then
-            Menu.Colors.HeaderPink = { r = 255, g = 50, b = 60 }
-            Menu.Colors.SelectedBg = { r = 255, g = 50, b = 60 }
-            Menu.Colors.AccentGlow = { r = 255, g = 50, b = 60 }
-        elseif theme == "Green" then
-            Menu.Colors.HeaderPink = { r = 40, g = 200, b = 120 }
-            Menu.Colors.SelectedBg = { r = 40, g = 200, b = 120 }
-            Menu.Colors.AccentGlow = { r = 40, g = 200, b = 120 }
-        elseif theme == "Gray" then
-            Menu.Colors.HeaderPink = { r = 140, g = 140, b = 140 }
-            Menu.Colors.SelectedBg = { r = 140, g = 140, b = 140 }
-            Menu.Colors.AccentGlow = { r = 140, g = 140, b = 140 }
-        elseif theme == "Blue" then
-            Menu.Colors.HeaderPink = { r = 0, g = 150, b = 255 }
-            Menu.Colors.SelectedBg = { r = 0, g = 150, b = 255 }
-            Menu.Colors.AccentGlow = { r = 0, g = 150, b = 255 }
-        else -- Purple (default)
-            Menu.Colors.HeaderPink = { r = 130, g = 60, b = 255 }
-            Menu.Colors.SelectedBg = { r = 130, g = 60, b = 255 }
-            Menu.Colors.AccentGlow = { r = 130, g = 60, b = 255 }
-        end
+    if theme == "Cyan" then
+        Menu.Colors.HeaderPink = { r = 0, g = 200, b = 220 }
+        Menu.Colors.SelectedBg = { r = 0, g = 200, b = 220 }
+        Menu.Colors.AccentGlow = { r = 0, g = 200, b = 220 }
+    elseif theme == "Purple" then
+        Menu.Colors.HeaderPink = { r = 130, g = 60, b = 255 }
+        Menu.Colors.SelectedBg = { r = 130, g = 60, b = 255 }
+        Menu.Colors.AccentGlow = { r = 130, g = 60, b = 255 }
+    elseif theme == "Red" then
+        Menu.Colors.HeaderPink = { r = 255, g = 50, b = 60 }
+        Menu.Colors.SelectedBg = { r = 255, g = 50, b = 60 }
+        Menu.Colors.AccentGlow = { r = 255, g = 50, b = 60 }
+    elseif theme == "Green" then
+        Menu.Colors.HeaderPink = { r = 40, g = 200, b = 120 }
+        Menu.Colors.SelectedBg = { r = 40, g = 200, b = 120 }
+        Menu.Colors.AccentGlow = { r = 40, g = 200, b = 120 }
+    elseif theme == "Gray" then
+        Menu.Colors.HeaderPink = { r = 140, g = 140, b = 140 }
+        Menu.Colors.SelectedBg = { r = 140, g = 140, b = 140 }
+        Menu.Colors.AccentGlow = { r = 140, g = 140, b = 140 }
+    elseif theme == "Blue" then
+        Menu.Colors.HeaderPink = { r = 0, g = 150, b = 255 }
+        Menu.Colors.SelectedBg = { r = 0, g = 150, b = 255 }
+        Menu.Colors.AccentGlow = { r = 0, g = 150, b = 255 }
+    elseif theme == "White" then
+        Menu.Colors.HeaderPink = { r = 235, g = 235, b = 235 }
+        Menu.Colors.SelectedBg = { r = 235, g = 235, b = 235 }
+        Menu.Colors.AccentGlow = { r = 235, g = 235, b = 235 }
+    elseif theme == "HotPink" then
+        Menu.Colors.HeaderPink = { r = 255, g = 105, b = 180 }
+        Menu.Colors.SelectedBg = { r = 255, g = 105, b = 180 }
+        Menu.Colors.AccentGlow = { r = 255, g = 105, b = 180 }
+    else
+        Menu.Colors.HeaderPink = { r = 130, g = 60, b = 255 }
+        Menu.Colors.SelectedBg = { r = 130, g = 60, b = 255 }
+        Menu.Colors.AccentGlow = { r = 130, g = 60, b = 255 }
     end
+end
 
     Menu.Position = {
         x = 50,
