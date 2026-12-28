@@ -640,12 +640,11 @@ do
         Menu.Colors.HeaderPink = { r = 255, g = 105, b = 180 }
         Menu.Colors.SelectedBg = { r = 255, g = 105, b = 180 }
         Menu.Colors.AccentGlow = { r = 255, g = 105, b = 180 }
-    else
-        Menu.Colors.HeaderPink = { r = 130, g = 60, b = 255 }
-        Menu.Colors.SelectedBg = { r = 130, g = 60, b = 255 }
-        Menu.Colors.AccentGlow = { r = 130, g = 60, b = 255 }
+            else
+        Menu.Colors.HeaderPink = { r = 0, g = 200, b = 220 }
+        Menu.Colors.SelectedBg = { r = 0, g = 200, b = 220 }
+        Menu.Colors.AccentGlow = { r = 0, g = 200, b = 220 }
     end
-end
 
     Menu.Position = {
         x = 50,
