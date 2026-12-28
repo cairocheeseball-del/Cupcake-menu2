@@ -593,19 +593,19 @@ do
     end
 
     Menu.Colors = {
-        HeaderPink = { r = 130, g = 60, b = 255 },
-        SelectedBg = { r = 130, g = 60, b = 255 },
-        TextWhite = { r = 255, g = 255, b = 255 },
-        TextDim = { r = 150, g = 140, b = 170 },
-        BackgroundDark = { r = 10, g = 0, b = 16 },
-        BackgroundItem = { r = 24, g = 16, b = 36 },
-        BackgroundItemHover = { r = 34, g = 22, b = 50 },
-        FooterBlack = { r = 10, g = 0, b = 16 },
-        SeparatorLine = { r = 60, g = 40, b = 80 },
-        ToggleOn = { r = 40, g = 200, b = 120 },
-        ToggleOff = { r = 70, g = 75, b = 90 },
-        AccentGlow = { r = 130, g = 60, b = 255 }
-    }
+    HeaderPink = { r = 0, g = 200, b = 220 },
+    SelectedBg = { r = 0, g = 200, b = 220 },
+    TextWhite = { r = 255, g = 255, b = 255 },
+    TextDim = { r = 140, g = 150, b = 170 },
+    BackgroundDark = { r = 0, g = 10, b = 16 },
+    BackgroundItem = { r = 16, g = 24, b = 36 },
+    BackgroundItemHover = { r = 22, g = 34, b = 50 },
+    FooterBlack = { r = 0, g = 10, b = 16 },
+    SeparatorLine = { r = 40, g = 60, b = 80 },
+    ToggleOn = { r = 40, g = 200, b = 120 },
+    ToggleOff = { r = 70, g = 75, b = 90 },
+    AccentGlow = { r = 0, g = 200, b = 220 }
+}
 
     function Menu.ApplyTheme(theme)
     if theme == "Cyan" then
