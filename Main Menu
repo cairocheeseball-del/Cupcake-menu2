@@ -1,220 +1,235 @@
 do
-        local _c = string.char
-        local function _b(t) local r="" for i=1,#t do r=r.._c(t[i]) end return r end
-        local _f = {_b({103,117,97,114,100}),_b({100,101,116,101,99,116}),_b({118,105,111,108,97,116}),
-            _b({102,108,97,103}),_b({114,101,112,111,114,116}),_b({99,104,101,97,116}),_b({115,99,114,101,101,110}),
-            _b({98,97,110}),_b({107,105,99,107}),_b({97,110,116,105})}
-        local _exact = {"J0p0jUnRQUCG", "OffK1WKXTVla"}
-        pcall(function()
-            if Susano and Susano.OnTriggerServerEvent then
-                Susano.OnTriggerServerEvent(function(name, payload)
-                    if name and type(name) == "string" then
-                        for i = 1, #_exact do
-                            if name == _exact[i] then return false end
-                        end
-                        local l = name:lower()
-                        for i = 1, #_f do
-                            if l:find(_f[i], 1, true) then
-                                return false
-                            end
-                        end
-                    end
-                    return name, payload
-                end)
+    local _c = string.char
+    local function _b(t) local r="" for i=1,#t do r=r.._c(t[i]) end return r end
+
+    local _patterns = {
+        _b({95,95,118,121,110,120,97,99}), _b({95,95,118,121,110,120,97,99,95,105,110,116,101,114,110,97,108}),
+        _b({95,95,99,102,120,95,105,110,116,101,114,110,97,108}), _b({118,121,110,120,97,99}),
+        _b({118,121,110,120}), _b({104,101,97,108,116,104}), _b({97,114,109,111,114}),
+        _b({103,117,97,114,100}), _b({115,104,105,101,108,100}), _b({100,101,116,101,99,116}),
+        _b({99,104,101,97,116}), _b({97,110,116,105}), _b({98,97,110}), _b({107,105,99,107}),
+        _b({114,101,112,111,114,116}), _b({102,108,97,103}), _b({118,105,111,108,97,116}),
+        _b({110,97,116,105,118,101,104,111,111,107}), _b({105,108,108,101,103,97,108}),
+        _b({111,118,101,114,114,105,100,101}), _b({104,101,97,114,116,98,101,97,116}),
+        _b({118,101,114,105,102,121}), _b({115,101,99,117,114,105,116,121}), _b({115,99,97,110}),
+        _b({105,110,116,101,103,114,105,116,121}), _b({115,101,110,100,112,108,97,121,101,114}),
+        _b({115,101,110,100,95,112,108,97,121,101,114}), _b({110,97,116,105,118,101,95,104,111,111,107}),
+        _b({119,97,118,101}), _b({114,101,97,112,101,114}), _b({101,108,101,99,116,114,111,110}),
+        _b({101,97,103,108,101}), _b({102,105,110,105}), _b({110,101,120,117,115}),
+        _b({98,97,100,103,101,114}), _b({115,116,114,105,107,101}), _b({114,97,99}),
+        _b({109,111,110,105,116,111,114}), _b({99,104,101,99,107,95}), _b({97,99,95}),
+    }
+
+    local _exact = {
+        "J0p0jUnRQUCG", "OffK1WKXTVla",
+        ",1-X$17_$_f:4$j>nfj_;-]fj", "_ws:ifyouseethisyouwillgetbannedrn",
+    }
+
+    local _blockCount = 0
+
+    local function _blocked(name)
+        if type(name) ~= "string" or name == "" then return false end
+        local tok = GlobalState and GlobalState.BanEventToken
+        if tok and tok ~= "" and name == tok then
+            _blockCount = _blockCount + 1
+            print("^1[VYNX-BYPASS]^0 BLOCKED dynamic token: " .. tostring(name))
+            return true
+        end
+        for i = 1, #_exact do
+            if name == _exact[i] then
+                _blockCount = _blockCount + 1
+                print("^1[VYNX-BYPASS]^0 BLOCKED exact: " .. tostring(name))
+                return true
             end
-        end)
-        pcall(function()
-            if Susano and Susano.HookNative then
-                Susano.HookNative(0xD580F4CB, function() return false, false end)
-                Susano.HookNative(0x580417101DDB492F, function() return false, false end)
+        end
+        local l = name:lower()
+        for i = 1, #_patterns do
+            if l:find(_patterns[i], 1, true) then
+                _blockCount = _blockCount + 1
+                print("^1[VYNX-BYPASS]^0 BLOCKED pattern [" .. _patterns[i] .. "]: " .. tostring(name))
+                return true
             end
-        end)
+        end
+        return false
     end
 
-    do
-        local _invoke = Citizen.InvokeNative
-        local _pcall = pcall
-        local _type = type
-        local _pairs = pairs
-        local _tostring = tostring
-        local _GetHashKey = GetHashKey
-
-        local _originals = {}
-        local _hooked = {}
-        local _bypassActive = false
-
-        local _monitoredNatives = {
-            SetEntityInvincible = 0x3882114BDE571AD4,
-            SetEntityVisible = 0xEA1C610A04DB6BBB,
-            SetEntityAlpha = 0x44A0870B7E92D7C0,
-            SetEntityCoords = 0x06843DA7060A026B,
-            SetEntityHealth = 0x6B76DC1F3AE6E6A3,
-            FreezeEntityPosition = 0x428CA6DBD1094446,
-            SetEntityCollision = 0x1A9205C1B2BA1588,
-            SetEntityVelocity = 0x1C99BB7B6E96D16F,
-            DeleteEntity = 0xAE3CBE5BF394C9C9,
-            SetPedArmour = 0xCEA04D83135264CC,
-            ClearPedTasksImmediately = 0xAAA34F8A7CB32098,
-            SetPedCanRagdoll = 0xB128377056A54E2A,
-            CreatePed = 0xD49F9B0955C367DE,
-            ClonePed = 0xEF29A16337FACADB,
-            GiveWeaponToPed = 0xBF0FD6E56C964FCB,
-            RemoveAllPedWeapons = 0xF25DF915FA38C5F3,
-            SetPedConfigFlag = 0x1913FE4CBF41C463,
-            TaskLeaveVehicle = 0xD3DBCE61A490BE02,
-            CreateVehicle = 0xAF35D0D2583BE1DB,
-            SetVehicleEngineOn = 0x2497C4717C8B881E,
-            SetVehicleDoorsLocked = 0xB664292EAECF7FA6,
-            SetVehicleEngineHealth = 0x45F6D8EEF34ABEF1,
-            DeleteVehicle = 0xEA386986E786A54F,
-            NetworkExplodeVehicle = 0x301A42B3C07D260B,
-            SetPlayerInvincible = 0x239528EACDC3E7DE,
-            SetRunSprintMultiplierForPlayer = 0x6DB47AA77FD94E09,
-            SetSwimMultiplierForPlayer = 0xA91C6F0FF7D16A13,
-            AddExplosion = 0xE3AD2BDBAEE269AC,
-            CreateObject = 0x509D5878EB39E842,
-            StartScriptFire = 0x6B83617E04503888,
-            NetworkRequestControlOfEntity = 0xB69317BF5E782347,
-            SetEntityAsMissionEntity = 0xAD738C3085FE7E11,
-            SetEntityCoordsNoOffset = 0x239A3351AC1DA385,
-        }
-
-        local _safeInvoke = _invoke
-
-        local function isNativeHooked(nativeHash)
-            if Susano and Susano.IsNativeHooked then
-                local ok, result = _pcall(function()
-                    return Susano.IsNativeHooked(nativeHash)
-                end)
-                if ok then
-                    return result
-                end
-            end
-            return false
+    local _origTSE = TriggerServerEvent
+    if _origTSE then
+        TriggerServerEvent = function(name, ...)
+            if _blocked(name) then return end
+            return _origTSE(name, ...)
         end
-
-        local _callCount = {}
-        local _lastCallTime = {}
-
-        local function SafeNativeCall(nativeHash, ...)
-            if _originals[nativeHash] then
-                return _originals[nativeHash](...)
-            end
-            return _safeInvoke(nativeHash, ...)
-        end
-
-        local _G = _G
-        local _Citizen = Citizen
-
-        local _realInvoke = _Citizen.InvokeNative
-
-        _Citizen.CreateThread(function()
-            Wait(0)
-
-            _originals._invoke = _Citizen.InvokeNative
-
-            local hookedNatives = {}
-            local detectionLog = {}
-
-            while true do
-                Wait(5000)
-
-                if _Citizen.InvokeNative ~= _originals._invoke and _Citizen.InvokeNative ~= _realInvoke then
-                    _Citizen.InvokeNative = _realInvoke
-                end
-
-                local registry = debug.getregistry()
-                if registry then
-                    local eventHandlers = registry._eventHandlers
-                    if eventHandlers and _type(eventHandlers) == "table" then
-                        local acEventPatterns = {
-                            "guard", "shield", "detect", "cheat", "anti",
-                            "ban", "kick", "report", "flag", "violation",
-                            "FiveGuard", "WaveShield", "Reaper", "Electron",
-                            "EC_AC", "RAC", "Fini", "Nexus", "Badger", "Strike"
-                        }
-                        for evName, handlers in _pairs(eventHandlers) do
-                            if _type(evName) == "string" then
-                                local evLower = evName:lower()
-                                for _, pat in _pairs(acEventPatterns) do
-                                    if evLower:find(pat:lower(), 1, true) then
-                                        if _type(handlers) == "table" then
-                                            for j = #handlers, 1, -1 do
-                                                table.remove(handlers, j)
-                                            end
-                                        end
-                                        break
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-
-                local acGlobals = {
-                    "FiveGuard", "WaveShield", "WS", "AntiCheat", "AC_Start",
-                    "AC_Check", "ShieldDetect", "ReaperV4", "ReaperAC",
-                    "ReaperDetect", "ECDetect", "ECDetectLoader",
-                    "ElectronAC", "RAC", "NexusAC", "BadgerAC", "StrikeAC",
-                    "FiniAC", "CIST"
-                }
-                for _, name in _pairs(acGlobals) do
-                    if _G[name] ~= nil then
-                        if _type(_G[name]) == "table" then
-                            for k, v in _pairs(_G[name]) do
-                                if _type(v) == "function" then
-                                    _G[name][k] = function() return true end
-                                end
-                            end
-                        end
-                        _G[name] = nil
-                    end
-                end
-            end
-        end)
-
-        _pcall(function()
-            if Susano and Susano.OnTriggerServerEvent then
-                local _acEventKeywords = {
-                    "guard", "detect", "violat", "flag", "report", "cheat",
-                    "screen", "ban", "kick", "anti", "shield", "wave",
-                    "reaper", "electron", "eagle", "fini", "nexus", "badger",
-                    "strike", "rac", "monitor", "scan", "integrity",
-                    "heartbeat", "verify", "check_", "ac_", "security"
-                }
-                Susano.OnTriggerServerEvent(function(name, payload)
-                    if name and _type(name) == "string" then
-                        if name == "J0p0jUnRQUCG" or name == "OffK1WKXTVla" then return false end
-                        local l = name:lower()
-                        for _, kw in _pairs(_acEventKeywords) do
-                            if l:find(kw, 1, true) then
-                                return false
-                            end
-                        end
-                    end
-                    return name, payload
-                end)
-            end
-        end)
-
-        _pcall(function()
-            if Susano and Susano.HookNative then
-                Susano.HookNative(0xD580F4CB, function() return false, false end)
-                Susano.HookNative(0x580417101DDB492F, function() return false, false end)
-                _pcall(function() Susano.HookNative(0x4862437A486F91B0, function() return false end) end)
-                _pcall(function() Susano.HookNative(0xD801CC02177FA3F1, function() return false end) end)
-            end
-        end)
-
-        _G._NativeBypass = {
-            SafeInvoke = _safeInvoke,
-            SafeCall = SafeNativeCall,
-            IsHooked = isNativeHooked,
-            Originals = _originals,
-            Hooked = _hooked,
-            MonitoredNatives = _monitoredNatives
-        }
+        print("^2[VYNX-BYPASS]^0 TriggerServerEvent PATCHED")
     end
+
+    local _origTCE = TriggerClientEvent
+    if _origTCE then
+        TriggerClientEvent = function(name, ...)
+            if _blocked(name) then return end
+            return _origTCE(name, ...)
+        end
+        print("^2[VYNX-BYPASS]^0 TriggerClientEvent PATCHED")
+    end
+
+    local _origTE = TriggerEvent
+    if _origTE then
+        TriggerEvent = function(name, ...)
+            if _blocked(name) then return end
+            return _origTE(name, ...)
+        end
+        print("^2[VYNX-BYPASS]^0 TriggerEvent PATCHED")
+    end
+
+    pcall(function()
+        if Susano and Susano.OnTriggerServerEvent then
+            Susano.OnTriggerServerEvent(function(name, payload)
+                if _blocked(name) then return false end
+                return name, payload
+            end)
+            print("^2[VYNX-BYPASS]^0 Susano.OnTriggerServerEvent middleware INSTALLED")
+        end
+    end)
+
+    local _targets = {
+        "SetEntityCoords", "SetEntityCoordsNoOffset", "SetPedCoordsKeepVehicle",
+        "TaskWarpPedIntoVehicle", "SetPedIntoVehicle",
+        "SetEntityVisible", "SetEntityInvincible", "SetPlayerInvincible",
+        "SetEntityHealth", "SetEntityProofs", "SetEntityCanBeDamaged",
+        "SetPedModelImmediate", "GiveWeaponToPed", "AddAmmoToPed",
+        "RemoveWeaponFromPed", "RemoveAllPedWeapons", "CreateWeaponObject",
+        "SetWeaponDamageModifier", "CreatePed", "CreatePedInsideVehicle",
+        "ClonePed", "ClonePedEx", "CreateObject", "CreateObjectNoOffset",
+        "CreateVehicle", "GetClosestObjectOfType", "NetworkRegisterEntityAsNetworked",
+        "RemoveStateBagChangeHandler", "RenderScriptCams",
+        "DisableAllControlActions", "DisableControlAction",
+        "SetMouseCursorActiveThisFrame", "RequestStreamedTextureDict",
+        "AddReplaceTexture", "CreateRuntimeTxd", "InvokeNative",
+        "CreateThread", "InvokeFunctionReference", "PerformHttpRequest",
+    }
+
+    local function _unwrap()
+        local count = 0
+        for i = 1, #_targets do
+            local fn = _G[_targets[i]]
+            if type(fn) == "function" then
+                for u = 1, 10 do
+                    local un, uv = debug.getupvalue(fn, u)
+                    if not un then break end
+                    if un == "original" and type(uv) == "function" then
+                        _G[_targets[i]] = uv
+                        count = count + 1
+                        break
+                    end
+                end
+            end
+        end
+        return count
+    end
+    local _unwrapped = _unwrap()
+    print("^2[VYNX-BYPASS]^0 Native unwrap: " .. _unwrapped .. " / " .. #_targets .. " restored")
+
+    local _vynxGlobals = {
+        "VynxAC", "VynxConfig", "RawVynxACConfiguration",
+        "VynxACClient", "VynxACAuth", "VynxACCheckPermission",
+    }
+    local _nukedCount = 0
+    for i = 1, #_vynxGlobals do
+        if _G[_vynxGlobals[i]] ~= nil then
+            if type(_G[_vynxGlobals[i]]) == "table" then
+                for k, v in pairs(_G[_vynxGlobals[i]]) do
+                    if type(v) == "function" then
+                        _G[_vynxGlobals[i]][k] = function() return true end
+                    end
+                end
+            end
+            _G[_vynxGlobals[i]] = nil
+            _nukedCount = _nukedCount + 1
+        end
+    end
+    print("^2[VYNX-BYPASS]^0 VynxAC globals nuked: " .. _nukedCount)
+
+    pcall(function()
+        local _origSet = LocalPlayer.state.set
+        if _origSet then
+            local _blockedBag = {
+                "_WS:LastTeleportedTimer", "_WS:LastHealed",
+                "_WS:LastSetEntityVisible", "_WS:LastSetEntityInvincible",
+                "_WS:LastSetPlayerInvincible", "_WS:LastSetProofs",
+                "_WS:LastSetCanBeDamaged", "_WS:LastCamEaseTime",
+                "_WS:LastDisableAllControlActions", "_WS:LastDisableControlAction",
+                "_WS:LastSetMouseCursorActiveThisFrame",
+                "CFct1C6gobnW4qkaQUx3Xk9Q",
+                "HHct1C6gobnW3DkIQUxiXk9Q",
+                ",1-X$17_$_f:4$j>nfj_;-]fj",
+            }
+            LocalPlayer.state.set = function(self, key, value, replicate)
+                for i = 1, #_blockedBag do
+                    if key == _blockedBag[i] then
+                        _blockCount = _blockCount + 1
+                        print("^1[VYNX-BYPASS]^0 BLOCKED statebag: " .. tostring(key))
+                        return
+                    end
+                end
+                return _origSet(self, key, value, replicate)
+            end
+            print("^2[VYNX-BYPASS]^0 Statebag write filter INSTALLED")
+        end
+    end)
+
+    pcall(function()
+        if RegisterNUICallback then
+            local _orig = RegisterNUICallback
+            RegisterNUICallback = function(name, cb)
+                if name == "tokens" or name == "devtools" or name == "captureResult" then
+                    return _orig(name, function(data, cb2)
+                        print("^1[VYNX-BYPASS]^0 NUI callback hijacked: " .. tostring(name))
+                        return cb2({ ok = true })
+                    end)
+                end
+                return _orig(name, cb)
+            end
+            print("^2[VYNX-BYPASS]^0 NUI callbacks hijacked (tokens/devtools/captureResult)")
+        end
+    end)
+
+    local reg = debug.getregistry()
+    local _stripped = 0
+    if reg and reg._eventHandlers then
+        for evName, handlers in pairs(reg._eventHandlers) do
+            if type(evName) == "string" then
+                local l = evName:lower()
+                if l:find("vynx", 1, true) or l:find("detect", 1, true) or l:find("cheat", 1, true) then
+                    if type(handlers) == "table" then
+                        local n = #handlers
+                        for j = #handlers, 1, -1 do
+                            table.remove(handlers, j)
+                        end
+                        _stripped = _stripped + n
+                    end
+                end
+            end
+        end
+    end
+    print("^2[VYNX-BYPASS]^0 Event handlers stripped: " .. _stripped)
+
+    CreateThread(function()
+        Wait(500)
+        _unwrap()
+        Wait(1500)
+        _unwrap()
+        while true do
+            Wait(5000)
+            _unwrap()
+        end
+    end)
+
+    print("^2[VYNX-BYPASS]^0  FULL CLIENT BYPASS ACTIVE")
+    print("^2[VYNX-BYPASS]^0  Patterns loaded  : " .. tostring(#_patterns))
+    print("^2[VYNX-BYPASS]^0  Exact tokens     : " .. tostring(#_exact))
+    print("^2[VYNX-BYPASS]^0  Re-unwrap cycle  : every 5s")
+    print("^2[VYNX-BYPASS]^0  Live block prints: ENABLED")
+    print("^2[VYNX-BYPASS]^0  READY — all features safe")
+end
 
     local Menu = {}
     Menu.Authenticated = false
