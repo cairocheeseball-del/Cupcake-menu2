@@ -7672,15 +7672,25 @@ end },
 
                                 {isSeparator = true, separatorText = "txAdmin"},
 
-                                {name = "Tx Tp Waypoint", type = "action", onClick = function()
-                                    if Susano and Susano.InjectResource then
-                                        pcall(function() Susano.InjectResource("monitor", [[
-                                            menuIsAccessible = true
-                                            TriggerEvent('txcl:tpToWaypoint')
-                                        ]]) end)
-                                        Menu.Toast("Teleported to Waypoint!", "green")
-                                    else Menu.Toast("Susano unavailable!", "red") end
-                                end},
+                                { name = "Tx Tp Waypoint", type = "action", onClick = function()
+    local Safe = _G._NativeBypass and _G._NativeBypass.SafeInvoke
+    if not Safe then
+        Menu.Toast("Bypass not loaded", "red")
+        return
+    end
+    local wp = GetFirstBlipInfoId(8)
+    if not DoesBlipExist(wp) then
+        Menu.Toast("No waypoint set", "red")
+        return
+    end
+    local c = GetBlipInfoIdCoord(wp)
+    local z = c.z
+    local ok, gz = GetGroundZFor_3dCoord(c.x, c.y, 1000.0, false)
+    if ok and gz then z = gz end
+    local ped = PlayerPedId()
+    Safe(0x239A3351AC1DA385, ped, c.x, c.y, z + 1.0, false, false, false)
+    Menu.Toast("Teleported to Waypoint!", "green")
+end},
 
                                 {name = "Tx Noclip", type = "toggle", value = false, onClick = function(state)
                                     if Susano and Susano.InjectResource then
