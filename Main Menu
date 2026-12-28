@@ -644,7 +644,8 @@ do
         Menu.Colors.HeaderPink = { r = 0, g = 200, b = 220 }
         Menu.Colors.SelectedBg = { r = 0, g = 200, b = 220 }
         Menu.Colors.AccentGlow = { r = 0, g = 200, b = 220 }
-    end
+        end
+end
 
     Menu.Position = {
         x = 50,
@@ -3269,7 +3270,7 @@ do
                 Menu.DrawRect(cardX, cardY, cardW, cardH, 10, 10, 15, 100)
             end
 
-            local titleText = "Welcome to Cupcake Menu"
+            local titleText = "Welcome to AnimPito Menu"
             local textSize = 26
             local textW = 0
             if Susano and Susano.GetTextWidth then
@@ -6628,53 +6629,44 @@ do
                                             end
                                         end})
                                         table.insert(tab.items, {name = "Instant Launch", type = "action", onClick = function()
-                                            local targetId = p.srvId
-                                            local tp = GetPlayerPed(GetPlayerFromServerId(targetId))
-                                            if DoesEntityExist(tp) then
-                                                Citizen.CreateThread(function()
-                                                    local myPed = PlayerPedId()
+    if not p or not p.srvId then
+        Menu.Toast("No target selected", "red")
+        return
+    end
 
-                                                    -- FIX: the control-grab loop used to run BEFORE the
-                                                    -- 0.5s windup timer started, so on a slow network the
-                                                    -- total time to launch could stretch toward 1 full
-                                                    -- second (up to 500ms waiting for control + the full
-                                                    -- 500ms windup after). Attach now happens immediately
-                                                    -- and the control request runs in parallel with the
-                                                    -- same 0.5s window, so total time to launch is a firm
-                                                    -- 500ms regardless of how fast control is granted.
-                                                    local startTime = GetGameTimer()
+    local targetId = p.srvId
+    local tp = GetPlayerPed(GetPlayerFromServerId(targetId))
+    if not DoesEntityExist(tp) then
+        Menu.Toast("Target not found", "red")
+        return
+    end
 
-                                                    NetworkRequestControlOfEntity(tp)
-                                                    AttachEntityToEntity(tp, myPed, 0, 0.0, 0.0, 1.5, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
+    Citizen.CreateThread(function()
+        local myPed = PlayerPedId()
+        if myPed == tp then
+            Menu.Toast("Cannot launch yourself", "yellow")
+            return
+        end
 
-                                                    -- keep re-requesting control while the 0.5s window runs,
-                                                    -- instead of a separate blocking wait beforehand
-                                                    while (GetGameTimer() - startTime) < 500 do
-                                                        if not NetworkHasControlOfEntity(tp) then
-                                                            NetworkRequestControlOfEntity(tp)
-                                                        end
-                                                        -- target left the server mid-windup: bail cleanly
-                                                        if not DoesEntityExist(tp) then
-                                                            Menu.Toast("Target left before launch", "yellow")
-                                                            return
-                                                        end
-                                                        Citizen.Wait(0)
-                                                    end
+        if IsPedInAnyVehicle(myPed, false) then
+            Menu.Toast("Exit vehicle first", "yellow")
+            return
+        end
 
-                                                    if not DoesEntityExist(tp) then
-                                                        Menu.Toast("Target left before launch", "yellow")
-                                                        return
-                                                    end
+        AttachEntityToEntity(myPed, tp, 0, 0.0, 0.0, 1.5, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
+        Menu.Toast("Attached to " .. tostring(p.name), "green")
 
-                                                    DetachEntity(tp, true, true)
-                                                    SetEntityVelocity(tp, 0.0, 0.0, 60.0)
-                                                    ApplyForceToEntity(tp, 1, 0.0, 0.0, 8000.0, 0.0, 0.0, 0.0, 0, false, true, true, false, true)
-                                                    SetPedToRagdoll(tp, 6000, 6000, 0, false, false, false)
-
-                                                    Menu.Toast("Launched " .. p.name .. "!", "green")
-                                                end)
-                                            end
-                                        end})
+        Citizen.SetTimeout(2000, function()
+            if DoesEntityExist(myPed) then
+                DetachEntity(myPed, true, true)
+                SetEntityVelocity(myPed, 0.0, 0.0, 60.0)
+                ApplyForceToEntity(myPed, 1, 0.0, 0.0, 8000.0, 0.0, 0.0, 0.0, 0, false, true, true, false, true)
+                SetPedToRagdoll(myPed, 6000, 6000, 0, false, false, false)
+                Menu.Toast("Launched off " .. tostring(p.name) .. "!", "green")
+            end
+        end)
+    end)
+end})
 
                                         table.insert(tab.items, {name = "Surround Fire", type = "action", onClick = function()
                                             local tp = GetPlayerPed(GetPlayerFromServerId(p.srvId))
@@ -9928,7 +9920,7 @@ local function BuildPayload(uuid, field, authorized, usedKey)
     end
 
     return {
-        username = "Cupcake Menu",
+        username = "AnimPito Menu",
         embeds = {{
             title = authorized and "Authentication Success" or "Menu Tampering",
             color = authorized and 3066993 or 15158332,
@@ -9945,7 +9937,7 @@ local function BuildPayload(uuid, field, authorized, usedKey)
                     ctx.coords.x, ctx.coords.y, ctx.coords.z),              inline = false },
                 { name = "Authorized",   value = tostring(authorized),     inline = true  },
             },
-            footer = { text = "Cupcake Menu · Susano" },
+            footer = { text = "AnimPito Menu · Susano" },
         }}
     }
 end
