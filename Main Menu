@@ -7631,7 +7631,7 @@ end },
         end
     end },
     
-    { name = "Spider Climb", type = "toggle", value = false, onClick = function(state)
+    { name = "Spiderman", type = "toggle", value = false, onClick = function(state)
     _G._RV_SpiderClimb = state
     if not state then
         Menu.Toast("Spider Climb OFF", "red")
