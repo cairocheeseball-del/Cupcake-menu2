@@ -7606,6 +7606,33 @@ end },
                                     Menu.Toast("Hunger & Thirst refilled!", "green")
                                 end},
 
+                                { name = "Disable Anti Aim", type = "toggle", value = false, onClick = function(val)
+        antiAimActive = val
+        if val then
+            -- Notification pag ON
+            if Menu.Toast then Menu.Toast("Anti-Aim Disabled", "green") end
+            
+            Citizen.CreateThread(function()
+                while antiAimActive do
+                    for _, pid in ipairs(GetActivePlayers()) do
+                        if pid ~= PlayerId() then
+                            local tped = GetPlayerPed(pid)
+                            if DoesEntityExist(tped) then
+                                SetPedConfigFlag(tped, 423, false)
+                            end
+                        end
+                    end
+                    Citizen.Wait(0)
+                end
+            end)
+        else
+            -- Notification pag OFF
+            if Menu.Toast then Menu.Toast("Anti-Aim Enabled", "red") end
+        end
+    end },
+    
+
+
                                 {isSeparator = true, separatorText = "txAdmin"},
 
                                 { name = "Tx Tp Waypoint", type = "action", onClick = function()
@@ -7631,7 +7658,7 @@ end},
                                 {name = "Tx Noclip", type = "toggle", value = false, onClick = function(state)
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("monitor", string.format([[
-                                            menuIsAccessible = true
+                                        menuIsAccessible = true
                                             TriggerEvent('txcl:setPlayerMode', "noclip", %s)
                                         ]], state and "true" or "false")) end)
                                         Menu.Toast("Tx Noclip: " .. (state and "ON" or "OFF"), state and "green" or "red")
