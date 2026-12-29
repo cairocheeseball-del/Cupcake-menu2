@@ -241,7 +241,7 @@ end
     Menu.PasswordAlpha = 0
     Menu.ValidPasswords = {
         "DEV",
-        "CUPCAKE-USER-2167",
+        "LIFETIME-USER-HUDAS",
         "LIFETIME-ARAA",
         "USER-1"
         
