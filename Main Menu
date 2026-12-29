@@ -479,11 +479,10 @@ end
     end
 
     Menu.Banner = {
-        enabled = true,
-        imageUrl = "https://github.com/cairocheeseball-del/Cupcake-menu2/blob/main/185157cd-edc6-44de-a6b9-37f77aed3726.png",
-        height = 92
-    }
-
+    enabled = true,
+    imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/185157cd-edc6-44de-a6b9-37f77aed3726.png",
+    height = 92
+}
     Menu.bannerTexture = nil
     Menu.bannerWidth = 0
     Menu.bannerHeight = 0
@@ -6643,7 +6642,7 @@ end
                                                 end)
                                             end
                                         end})
-                                        
+                            
                                         table.insert(tab.items, {name = "Surround Fire", type = "action", onClick = function()
                                             local tp = GetPlayerPed(GetPlayerFromServerId(p.srvId))
                                             if DoesEntityExist(tp) then
