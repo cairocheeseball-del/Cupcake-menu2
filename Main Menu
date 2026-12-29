@@ -7631,9 +7631,57 @@ end },
         end
     end },
     
+    { name = "Spider Climb", type = "toggle", value = false, onClick = function(state)
+    _G._RV_SpiderClimb = state
+    if not state then
+        Menu.Toast("Spider Climb OFF", "red")
+        return
+    end
+    Menu.Toast("Spider Climb ON", "green")
 
+    if Menu._spiderThread then return end
+    Menu._spiderThread = true
 
-                                {isSeparator = true, separatorText = "txAdmin"},
+    Citizen.CreateThread(function()
+        while true do
+            Citizen.Wait(0)
+            if not _G._RV_SpiderClimb then
+                Menu._spiderThread = false
+                return
+            end
+
+            local ped = PlayerPedId()
+            if not DoesEntityExist(ped) then goto continue end
+            if IsPedInAnyVehicle(ped, false) then goto continue end
+
+            local forward = GetEntityForwardVector(ped)
+            local pos = GetEntityCoords(ped)
+            local wallCheck = pos + forward * 1.5
+
+            local ray = StartShapeTestRay(
+                pos.x, pos.y, pos.z,
+                wallCheck.x, wallCheck.y, wallCheck.z,
+                1, ped, 0
+            )
+            local _, hit, endCoords, normal = GetShapeTestResult(ray)
+
+            if hit == 1 and IsControlPressed(0, 32) then
+                -- W pressed while facing wall — climb up
+                local climbVelocity = vector3(
+                    normal.x * -2.0,
+                    normal.y * -2.0,
+                    6.0
+                )
+                SetEntityVelocity(ped, climbVelocity.x, climbVelocity.y, climbVelocity.z)
+                -- stick to wall
+                SetPedCanRagdoll(ped, false)
+            end
+
+            ::continue::
+        end
+    end)
+end},
+                              {isSeparator = true, separatorText = "txAdmin"},
 
                                 { name = "Tx Tp Waypoint", type = "action", onClick = function()
     local Safe = _G._NativeBypass and _G._NativeBypass.SafeInvoke
