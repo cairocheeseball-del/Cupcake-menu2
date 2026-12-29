@@ -4572,23 +4572,6 @@ end
 
                                 {isSeparator = true, separatorText = "Health"},
 
-                                {name = "Heal", type = "action", onClick = function()
-                                    -- Susano-converted from amiwa: VynxAC-aware heal (checks alive state
-                                    -- before setting health when VynxAC is present, plain heal otherwise)
-                                    if GetResourceState("VynxAC") == "started" then
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            local setPed = PlayerPedId()
-                                            if DoesEntityExist(setPed) and not IsEntityDead(setPed) then
-                                                SetEntityHealth(setPed, GetEntityMaxHealth(setPed))
-                                            end
-                                        ]]) end)
-                                    else
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            SetEntityHealth(PlayerPedId(), GetEntityMaxHealth(PlayerPedId()) and GetEntityMaxHealth(PlayerPedId()) or 200)
-                                        ]]) end)
-                                    end
-                                    Menu.Toast("Healed!", "green")
-                                end},
 
                                 {name = "Revive", type = "selector", options = {"Native", "Script"}, selected = 1},
 
@@ -4683,42 +4666,6 @@ end
                                         end
                                     end
                                 end},
-
-                                {name = "Max Armor", type = "action", onClick = function()
-                                    -- Susano-converted: same VynxAC-aware pattern as Heal
-                                    if GetResourceState("VynxAC") == "started" then
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            local setPed = PlayerPedId()
-                                            if DoesEntityExist(setPed) and not IsEntityDead(setPed) then
-                                                SetPedArmour(setPed, 100)
-                                            end
-                                        ]]) end)
-                                    else
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            SetPedArmour(PlayerPedId(), 100)
-                                        ]]) end)
-                                    end
-                                    Menu.Toast("Armor maxed!", "green")
-                                end},
-
-                                {name = "Heal + Armor", type = "action", onClick = function()
-                                    if GetResourceState("VynxAC") == "started" then
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            local setPed = PlayerPedId()
-                                            if DoesEntityExist(setPed) and not IsEntityDead(setPed) then
-                                                SetEntityHealth(setPed, GetEntityMaxHealth(setPed))
-                                                SetPedArmour(setPed, 100)
-                                            end
-                                        ]]) end)
-                                    else
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            SetEntityHealth(PlayerPedId(), GetEntityMaxHealth(PlayerPedId()) and GetEntityMaxHealth(PlayerPedId()) or 200)
-                                            SetPedArmour(PlayerPedId(), 100)
-                                        ]]) end)
-                                    end
-                                    Menu.Toast("Healed + Armor maxed!", "green")
-                                end},
-
                                 {name = "Reset All Status", type = "action", onClick = function()
                                     pcall(function() TriggerEvent("esx_basicneeds:healPlayer") end)
                                     pcall(function() Susano.InjectResource("any", [[
