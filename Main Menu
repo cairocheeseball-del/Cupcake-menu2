@@ -480,7 +480,7 @@ end
 
     Menu.Banner = {
         enabled = true,
-        imageUrl = "https://cdn.discordapp.com/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b331285&is=6b31c105&hm=0a4e8614eb62d1a8e1020aae44e9e6d4a32800ddac329cd0ae30bbd2ee05fa2f&",
+        imageUrl = "https://github.com/cairocheeseball-del/Cupcake-menu2/blob/main/185157cd-edc6-44de-a6b9-37f77aed3726.png",
         height = 92
     }
 
@@ -7558,12 +7558,12 @@ end },
                                 {isSeparator = true, separatorText = "Theme"},
                                  {name = "Menu Banner #1", type = "action", onClick = function()
                                     Menu.ApplyTheme("White")
-                                    Menu.Banner.imageUrl = "https://cdn.discordapp.com/attachments/1557397517149147201/1586743678985179186/file_0000000027049211887ace46979fc083.png?ex=6b331275&is=6b31c0f5&hm=d9f73ddcabc3ae37259d39969f66ead3de28dc50e0bbd024cafd55f5880a0292&"
+                                    Menu.Banner.imageUrl = "https://github.com/cairocheeseball-del/Cupcake-menu2/blob/main/file_0000000027049211887ace46979fc083.png"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                             {name = "Menu Banner #2", type = "action", onClick = function()
                                     Menu.ApplyTheme("Blue")
-                                    Menu.Banner.imageUrl = "https://cdn.discordapp.com/attachments/1557397517149147201/1586743694621675632/file_0000000029949211b3b1ee38f0e66dea.png?ex=6b331279&is=6b31c0f9&hm=acb80923acb9ec25eb44765ae1481da517fde61977b55ddb854db68d4777b735&"
+                                    Menu.Banner.imageUrl = "https://github.com/cairocheeseball-del/Cupcake-menu2/blob/main/file_0000000029949211b3b1ee38f0e66dea.png"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                                  {name = "Menu Banner #3", type = "action", onClick = function()
@@ -7573,12 +7573,12 @@ end },
                                 end},
                                  {name = "Menu Banner #4", type = "action", onClick = function()
                                     Menu.ApplyTheme("Cyan")
-                                    Menu.Banner.imageUrl = "https://cdn.discordapp.com/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b331285&is=6b31c105&hm=0a4e8614eb62d1a8e1020aae44e9e6d4a32800ddac329cd0ae30bbd2ee05fa2f&"
+                                    Menu.Banner.imageUrl = "https://github.com/cairocheeseball-del/Cupcake-menu2/blob/main/185157cd-edc6-44de-a6b9-37f77aed3726.png"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                                  {name = "Menu Banner #5", type = "action", onClick = function()
                                     Menu.ApplyTheme("Red")
-                                    Menu.Banner.imageUrl = "https://cdn.discordapp.com/attachments/1557397517149147201/1586966071922008094/file_000000001cf0921182b5267b81d093d7.png?ex=6b3338d3&is=6b31e753&hm=2de791e909821ab105ea08df176470613b371d80f401147c1088c961b2ef3c78&"
+                                    Menu.Banner.imageUrl = "https://github.com/cairocheeseball-del/Cupcake-menu2/blob/main/file_000000001cf0921182b5267b81d093d7.png"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                                 {isSeparator = true, separatorText = "Layout"},
