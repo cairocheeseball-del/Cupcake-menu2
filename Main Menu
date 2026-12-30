@@ -481,7 +481,7 @@ end
 
    Menu.Banner = {
     enabled = true,
-    imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/file_0000000027049211887ace46979fc083.png",
+    imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/185157cd-edc6-44de-a6b9-37f77aed3726.png",
     height = 92
 }
     Menu.bannerTexture = nil
