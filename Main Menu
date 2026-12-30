@@ -243,7 +243,8 @@ end
         "DEV",
         "LIFETIME-USER-HUDAS",
         "LIFETIME-ARAA",
-        "USER-1"
+        "USER-1",
+        "LIFETIME-USER-RATTATA"
         
     }
     Menu.Visible = false
