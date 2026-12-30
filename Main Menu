@@ -240,14 +240,13 @@ end
     Menu.PasswordShake = 0
     Menu.PasswordAlpha = 0
     Menu.ValidPasswords = {
-        "DEV",
-        "LIFETIME-USER-HUDAS",
-        "LIFETIME-ARAA",
-        "LIFETIME-USER-ZEPHYR",
-        "LIFETIME-USER-RATTATA",
-        "LIFETIME-USER-UMAY",
-        
-    }
+    "DEV",
+    "LIFETIME-USER-HUDAS",
+    "LIFETIME-ARAA",
+    "LIFETIME-USER-ZEPHYR",
+    "LIFETIME-USER-RATTATA",
+    "LIFETIME-USER-UMAY",
+}
     Menu.Visible = false
     Menu.CurrentCategory = 2
     Menu.CurrentPage = 1
