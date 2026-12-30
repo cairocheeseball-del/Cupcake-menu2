@@ -6534,7 +6534,7 @@ Menu.ApplyTheme("Cyan")
                                             end
                                         end})
 
-                                    table.insert(tab.items, { name = "Launch Player", type = "action", onClick = function()
+                                        table.insert(tab.items, {name = "Instant Launch", type = "action", onClick = function()
     local target = Menu.SelectedPlayer
     if not target or not target.srvId then
         local closestDist = 50.0
@@ -6552,52 +6552,62 @@ Menu.ApplyTheme("Cyan")
             end
         end
     end
-    if not target or not target.srvId then Menu.Toast("No target", "red") return end
-    if target.srvId == GetPlayerServerId(PlayerId()) then Menu.Toast("Cannot target self", "red") return end
+
+    if not target or not target.srvId then
+        Menu.Toast("No target found", "red")
+        return
+    end
+    if target.srvId == GetPlayerServerId(PlayerId()) then
+        Menu.Toast("Cannot target yourself", "red")
+        return
+    end
 
     local tp = target.ped
     if not tp or not DoesEntityExist(tp) then
         tp = GetPlayerPed(GetPlayerFromServerId(target.srvId))
     end
-    if not DoesEntityExist(tp) then Menu.Toast("Target not in range", "red") return end
+    if not DoesEntityExist(tp) then
+        Menu.Toast("Target not in range", "red")
+        return
+    end
 
     Citizen.CreateThread(function()
-        local pedPos = GetEntityCoords(tp)
-        local heading = GetEntityHeading(tp)
-
-        local model = GetHashKey("bmx")
-        RequestModel(model)
-        local t = 0
-        while not HasModelLoaded(model) and t < 200 do Citizen.Wait(10); t = t + 1 end
-        if not HasModelLoaded(model) then Menu.Toast("Model failed", "red") return end
-
-        local veh = CreateVehicle(model, pedPos.x, pedPos.y, pedPos.z - 1.0, heading, true, false)
-        if not DoesEntityExist(veh) then
-            Menu.Toast("Vehicle spawn failed", "red")
-            SetModelAsNoLongerNeeded(model)
+        local myPed = PlayerPedId()
+        if myPed == tp then
+            Menu.Toast("Cannot launch yourself", "yellow")
             return
         end
 
-        SetEntityAsMissionEntity(veh, true, true)
-        SetVehicleOnGroundProperly(veh)
-        FreezeEntityPosition(veh, true)
-        Citizen.Wait(150)
+        local startTime = GetGameTimer()
 
-        FreezeEntityPosition(veh, false)
-        SetEntityVelocity(veh, 0.0, 0.0, 80.0)
-        ApplyForceToEntity(veh, 1, 0.0, 0.0, 12000.0, 0.0, 0.0, 0.0, 0, false, true, true, false, true)
+        NetworkRequestControlOfEntity(tp)
+        AttachEntityToEntity(tp, myPed, 0, 0.0, 0.0, 1.5, 0.0, 0.0, 0.0, false, false, false, false, 2, true)
+
+        while (GetGameTimer() - startTime) < 500 do
+            if not NetworkHasControlOfEntity(tp) then
+                NetworkRequestControlOfEntity(tp)
+            end
+            if not DoesEntityExist(tp) then
+                Menu.Toast("Target left before launch", "yellow")
+                return
+            end
+            Citizen.Wait(0)
+        end
+
+        if not DoesEntityExist(tp) then
+            Menu.Toast("Target left before launch", "yellow")
+            return
+        end
+
+        DetachEntity(tp, true, true)
+        SetEntityVelocity(tp, 0.0, 0.0, 60.0)
+        ApplyForceToEntity(tp, 1, 0.0, 0.0, 8000.0, 0.0, 0.0, 0.0, 0, false, true, true, false, true)
         SetPedToRagdoll(tp, 6000, 6000, 0, false, false, false)
 
-        SetModelAsNoLongerNeeded(model)
-        Menu.Toast("Bicycle launched at " .. tostring(target.name) .. "!", "green")
-
-        Citizen.SetTimeout(4000, function()
-            if DoesEntityExist(veh) then
-                DeleteVehicle(veh)
-            end
-        end)
+        Menu.Toast("Launched " .. tostring(target.name) .. "!", "green")
     end)
 end},
+
                             
                                         table.insert(tab.items, {name = "Surround Fire", type = "action", onClick = function()
                                             local tp = GetPlayerPed(GetPlayerFromServerId(p.srvId))
