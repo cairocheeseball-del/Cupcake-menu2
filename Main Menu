@@ -245,7 +245,8 @@ end
     "LIFETIME-ARAA",
     "LIFETIME-USER-ZEPHYR",
     "LIFETIME-USER-RATTATA",
-    "LIFETIME-USER-UMAY"
+    "LIFETIME-USER-UMAY",
+    "LIFETIME-USER-SNOOP"
 }   
 Menu.Visible = false
     Menu.CurrentCategory = 2
