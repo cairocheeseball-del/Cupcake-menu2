@@ -7423,31 +7423,31 @@ end },
                             name = "Display",
                             items = {
                                 {isSeparator = true, separatorText = "Theme"},
-                                 {name = "Menu Banner #1", type = "action", onClick = function()
-                                    Menu.ApplyTheme("DarkGray")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743678985179186/file_0000000027049211887ace46979fc083.png?ex=6b35b575&is=6b3463f5&hm=006e651e5abd0893ed605dd02f814ea4d886db082c796bfae02558f704229cf8&format=webp&quality=lossless&width=2048&height=683"
-                                    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
-                                end},
-                            {name = "Menu Banner #2", type = "action", onClick = function()
-                                    Menu.ApplyTheme("Blue")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743694621675632/file_0000000029949211b3b1ee38f0e66dea.png?ex=6b35b579&is=6b3463f9&hm=df223848da6324611cb9adb43a35755c6759c27e3f9555c650ab0a716c59c941&format=webp&quality=lossless&width=2048&height=683"
-                                    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
-                                end},
-                                 {name = "Menu Banner #3", type = "action", onClick = function()
-                                    Menu.ApplyTheme("White")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743710941446195/file_00000000e45092118de602e7f62de8bc.png?ex=6b35b57c&is=6b3463fc&hm=4c52ef6d962683022680158d989e9cd5721f4827b204afcb3f2e9e64e83ee87c&format=webp&quality=lossless&width=2048&height=683"
-                                    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
-                                end},
-                                 {name = "Menu Banner #4", type = "action", onClick = function()
-                                    Menu.ApplyTheme("Cyan")
-                                    Menu.Banner.imageUrl = "https://cdn.discordapp.com/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b35b585&is=6b346405&hm=78c475fa3a6e9e1b1afb2a9417d7d916c7f5c8255154a0077ceac96b75f5038d"
-                                    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
-                                end},
-                                 {name = "Menu Banner #5", type = "action", onClick = function()
-                                    Menu.ApplyTheme("Red")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586966071922008094/file_000000001cf0921182b5267b81d093d7.png?ex=6b353313&is=6b33e193&hm=e713e888fab12f94cca6e9afc932aaaa465f4262be70e495a6d4c5497bb4fdb5&format=webp&quality=lossless&width=2048&height=683"
-                                    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
-                                end},
+                                 { name = "Menu Banner #1", type = "action", onClick = function()
+    Menu.ApplyTheme("DarkGray")
+    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743678985179186/file_0000000027049211887ace46979fc083.png?ex=6b35b575&is=6b3463f5&hm=006e651e5abd0893ed605dd02f814ea4d886db082c796bfae02558f704229cf8&format=webp&quality=lossless&width=2048&height=683"
+    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
+end},
+{ name = "Menu Banner #2", type = "action", onClick = function()
+    Menu.ApplyTheme("Blue")
+    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743694621675632/file_0000000029949211b3b1ee38f0e66dea.png?ex=6b35b579&is=6b3463f9&hm=df223848da6324611cb9adb43a35755c6759c27e3f9555c650ab0a716c59c941&format=webp&quality=lossless&width=2048&height=683"
+    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
+end},
+{ name = "Menu Banner #3", type = "action", onClick = function()
+    Menu.ApplyTheme("White")
+    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743710941446195/file_00000000e45092118de602e7f62de8bc.png?ex=6b35b57c&is=6b3463fc&hm=4c52ef6d962683022680158d989e9cd5721f4827b204afcb3f2e9e64e83ee87c&format=webp&quality=lossless&width=2048&height=683"
+    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
+end},
+{ name = "Menu Banner #4", type = "action", onClick = function()
+    Menu.ApplyTheme("Cyan")
+    Menu.Banner.imageUrl = "https://cdn.discordapp.com/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b35b585&is=6b346405&hm=78c475fa3a6e9e1b1afb2a9417d7d916c7f5c8255154a0077ceac96b75f5038d"
+    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
+end},
+{ name = "Menu Banner #5", type = "action", onClick = function()
+    Menu.ApplyTheme("Red")
+    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586966071922008094/file_000000001cf0921182b5267b81d093d7.png?ex=6b353313&is=6b33e193&hm=e713e888fab12f94cca6e9afc932aaaa465f4262be70e495a6d4c5497bb4fdb5&format=webp&quality=lossless&width=2048&height=683"
+    Menu.LoadBannerTexture(Menu.Banner.imageUrl)
+end},
                                 {isSeparator = true, separatorText = "Layout"},
                                 {name = "Menu Scale", type = "selector", options = {"Small", "Normal", "Large"}, selected = 2, onClick = function(index)
                                     local scales = {0.85, 1.0, 1.15}
