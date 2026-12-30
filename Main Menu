@@ -4554,6 +4554,63 @@ Menu.ApplyTheme("Cyan")
         end
     end },
 
+    {name = "Anti Carry", type = "toggle", value = false, onClick = function(state)
+                                    if state then
+                                        pcall(function() Susano.InjectResource("any", [[
+                                            _G.AntiCarry = true
+                                            CreateThread(function()
+                                                while _G.AntiCarry do
+                                                    local myPed = PlayerPedId()
+                                                    if DoesEntityExist(myPed) then
+                                                        if IsEntityAttached(myPed) then
+                                                            DetachEntity(myPed, true, true)
+                                                            ClearPedTasksImmediately(myPed)
+                                                        end
+                                                        local velocity = GetEntityVelocity(myPed)
+                                                        if velocity and (velocity.z > 15.0 or velocity.z < -15.0) then
+                                                            SetEntityVelocity(myPed, 0.0, 0.0, 0.0)
+                                                            ClearPedTasksImmediately(myPed)
+                                                        end
+                                                    end
+                                                    Wait(1)
+                                                end
+                                            end)
+                                        ]]) end)
+                                        Menu.Toast("Anti Carry ON", "green")
+                                    else
+                                        pcall(function() Susano.InjectResource("any", [[ _G.AntiCarry = false ]]) end)
+                                        Menu.Toast("Anti Carry OFF", "red")
+                                    end
+                                end},
+
+                                {name = "Anti Safezone", type = "toggle", value = false, onClick = function(state)
+                                    if state then
+                                        pcall(function() Susano.InjectResource("any", [[
+                                            _G.AntiSafezone = true
+                                            CreateThread(function()
+                                                while _G.AntiSafezone do
+                                                    local ped = PlayerPedId()
+                                                    TriggerEvent("ox_inventory:disarm", false)
+                                                    DisablePlayerFiring(ped, false)
+                                                    SetCanAttackFriendly(ped, true, false)
+                                                    NetworkSetFriendlyFireOption(true)
+                                                    SetEntityInvincible(ped, false)
+                                                    SetLocalPlayerAsGhost(false)
+                                                    ResetGhostedEntityAlpha()
+                                                    Wait(0)
+                                                end
+                                            end)
+                                        ]]) end)
+                                        pcall(function() Susano.InjectResource("cfx-hu-utils", [[
+                                            if type(StopSafeLoop) == "function" then StopSafeLoop() end
+                                        ]]) end)
+                                        Menu.Toast("Anti Safezone ON", "green")
+                                    else
+                                        pcall(function() Susano.InjectResource("any", [[ _G.AntiSafezone = false ]]) end)
+                                        Menu.Toast("Anti Safezone OFF", "red")
+                                    end
+                                end},
+
                                 {name = "No Clip", type = "toggle", hasSlider = true, sliderMin = 0.5, sliderMax = 10.0, sliderStep = 0.5, sliderValue = Menu.NoClipSpeed or 1.0, onClick = function(state)
                                     if state then StartNoClip() else StopNoClip() end
                                     Menu.RegisterFeature("No Clip", state)
@@ -4821,62 +4878,7 @@ Menu.ApplyTheme("Cyan")
                                     else Menu.Toast("Susano unavailable!", "red") end
                                 end},
 
-                            { name = "Disable Anti Aim2", type = "toggle", value = false, onClick = function(val)
-        antiAimActive2 = val
-        if val then
-            if Menu.Toast then Menu.Toast("Anti-Aim2 Disabled", "green") end
-
-            Citizen.CreateThread(function()
-                local myId = PlayerId()
-                while antiAimActive2 do
-                    local myPed = PlayerPedId()
-                    local myCoords = GetEntityCoords(myPed)
-                    for _, player in ipairs(GetActivePlayers()) do
-                        if player ~= myId then
-                            local tPed = GetPlayerPed(player)
-                            if DoesEntityExist(tPed) then
-                                local tCoords = GetEntityCoords(tPed)
-                                if #(myCoords - tCoords) < 200.0 then
-                                    SetPedConfigFlag(tPed, 43, false)
-                                    SetPedConfigFlag(tPed, 266, false)
-                                    SetPedConfigFlag(tPed, 423, false)
-                                    SetPedCanBeTargetted(tPed, true)
-                                    SetPedCanBeTargettedByPlayer(tPed, myId, true)
-                                    SetPedCanBeTargettedByTeam(tPed, 0, true)
-                                    SetPedCanBeTargettedByTeam(tPed, 1, true)
-                                    SetPedCanBeTargettedByTeam(tPed, 2, true)
-                                    SetPedCanBeTargettedByTeam(tPed, 3, true)
-                                    SetEntityInvincible(tPed, false)
-                                    SetPedConfigFlag(tPed, 2, false)
-                                    SetPedConfigFlag(tPed, 149, false)
-                                    SetPedConfigFlag(tPed, 438, false)
-                                    SetPedCanRagdollFromPlayerImpact(tPed, false)
-                                    SetRagdollBlockingFlags(tPed, 1)
-                                    SetRagdollBlockingFlags(tPed, 2)
-                                    SetRagdollBlockingFlags(tPed, 4)
-                                    SetPedConfigFlag(tPed, 89, false)
-                                    SetPedConfigFlag(tPed, 106, false)
-                                    SetPedConfigFlag(tPed, 107, false)
-                                    SetPedConfigFlag(tPed, 108, false)
-                                    SetPedConfigFlag(tPed, 109, false)
-                                    SetPedConfigFlag(tPed, 110, false)
-                                    SetPedConfigFlag(tPed, 164, false)
-                                    SetPedConfigFlag(tPed, 184, false)
-                                    SetPedConfigFlag(tPed, 306, false)
-                                    SetPedConfigFlag(tPed, 308, false)
-                                    SetPedCanRagdoll(tPed, true)
-                                    SetPedSuffersCriticalHits(tPed, true)
-                                end
-                            end
-                        end
-                    end
-                    Citizen.Wait(100)
-                end
-            end)
-        else
-            if Menu.Toast then Menu.Toast("Anti-Aim2 Enabled", "red") end
-        end
-    end },
+                            
                                 {name = "txAdmin Spectate", type = "action", onClick = function()
                                     Menu.OpenInput("Spectate", "Enter Player ID:", function(id)
                                         if not id or id == "" then return end
@@ -4949,63 +4951,6 @@ Menu.ApplyTheme("Cyan")
                                                         {name = "Spectator Detection", type = "toggle", value = false, onClick = function(state)
                                     Menu.ShowSpectators = state
                                     Menu.Toast(state and "Spectator HUD ON" or "Spectator HUD OFF", state and "green" or "red")
-                                end},
-
-                                {name = "Anti Carry", type = "toggle", value = false, onClick = function(state)
-                                    if state then
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            _G.AntiCarry = true
-                                            CreateThread(function()
-                                                while _G.AntiCarry do
-                                                    local myPed = PlayerPedId()
-                                                    if DoesEntityExist(myPed) then
-                                                        if IsEntityAttached(myPed) then
-                                                            DetachEntity(myPed, true, true)
-                                                            ClearPedTasksImmediately(myPed)
-                                                        end
-                                                        local velocity = GetEntityVelocity(myPed)
-                                                        if velocity and (velocity.z > 15.0 or velocity.z < -15.0) then
-                                                            SetEntityVelocity(myPed, 0.0, 0.0, 0.0)
-                                                            ClearPedTasksImmediately(myPed)
-                                                        end
-                                                    end
-                                                    Wait(1)
-                                                end
-                                            end)
-                                        ]]) end)
-                                        Menu.Toast("Anti Carry ON", "green")
-                                    else
-                                        pcall(function() Susano.InjectResource("any", [[ _G.AntiCarry = false ]]) end)
-                                        Menu.Toast("Anti Carry OFF", "red")
-                                    end
-                                end},
-
-                                {name = "Anti Safezone", type = "toggle", value = false, onClick = function(state)
-                                    if state then
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            _G.AntiSafezone = true
-                                            CreateThread(function()
-                                                while _G.AntiSafezone do
-                                                    local ped = PlayerPedId()
-                                                    TriggerEvent("ox_inventory:disarm", false)
-                                                    DisablePlayerFiring(ped, false)
-                                                    SetCanAttackFriendly(ped, true, false)
-                                                    NetworkSetFriendlyFireOption(true)
-                                                    SetEntityInvincible(ped, false)
-                                                    SetLocalPlayerAsGhost(false)
-                                                    ResetGhostedEntityAlpha()
-                                                    Wait(0)
-                                                end
-                                            end)
-                                        ]]) end)
-                                        pcall(function() Susano.InjectResource("cfx-hu-utils", [[
-                                            if type(StopSafeLoop) == "function" then StopSafeLoop() end
-                                        ]]) end)
-                                        Menu.Toast("Anti Safezone ON", "green")
-                                    else
-                                        pcall(function() Susano.InjectResource("any", [[ _G.AntiSafezone = false ]]) end)
-                                        Menu.Toast("Anti Safezone OFF", "red")
-                                    end
                                 end},
                             }
                         },
