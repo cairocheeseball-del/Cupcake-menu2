@@ -243,10 +243,9 @@ end
         "DEV",
         "LIFETIME-USER-HUDAS",
         "LIFETIME-ARAA",
-        "USER-1",
+        "LIFETIME-USER-ZEPHYR",
         "LIFETIME-USER-RATTATA",
         "LIFETIME-USER-UMAY",
-        "LIFETIME-USER-ZEPHYR"
         
     }
     Menu.Visible = false
