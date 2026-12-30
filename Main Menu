@@ -4344,7 +4344,7 @@ Menu.ApplyTheme("Cyan")
     end },
 
 
-    { name = "Super Godmode2", type = "toggle", value = false, onClick = function(state)
+    { name = "𝚂𝚞𝚙𝚎𝚛 𝙶𝚘𝚍𝙼𝚘𝚍𝚎", type = "toggle", value = false, onClick = function(state)
         if state then
             -- Layer 1 + 2: invincible loop + health/armour lock
             -- Runs via Susano.InjectResource("any") so it survives resource
