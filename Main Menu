@@ -6578,39 +6578,6 @@ Menu.ApplyTheme("Cyan")
                                             end
                                         end})
 
-                                        table.insert(tab.items, {name = "Kick From Vehicle", type = "action", onClick = function()
-                                            local tp = GetPlayerPed(GetPlayerFromServerId(p.srvId))
-                                            if DoesEntityExist(tp) and IsPedInAnyVehicle(tp, false) then
-                                                local veh = GetVehiclePedIsIn(tp, false)
-                                                Citizen.CreateThread(function()
-                                                    NetworkRequestControlOfEntity(veh)
-                                                    NetworkRequestControlOfEntity(tp)
-                                                    Citizen.Wait(100)
-                                                    SetVehicleDoorsLocked(veh, 1)
-                                                    SetVehicleEngineOn(veh, false, true, true)
-                                                    ClearPedTasksImmediately(tp)
-                                                    Citizen.Wait(50)
-                                                    if IsPedInAnyVehicle(tp, false) then
-                                                        TaskLeaveVehicle(tp, veh, 0)
-                                                    end
-                                                    Citizen.Wait(200)
-                                                    if IsPedInAnyVehicle(tp, false) then
-                                                        SetPedIntoVehicle(tp, veh, -2)
-                                                        Citizen.Wait(100)
-                                                        ClearPedTasksImmediately(tp)
-                                                    end
-                                                    Citizen.Wait(200)
-                                                    if IsPedInAnyVehicle(tp, false) then
-                                                        SetVehicleEngineHealth(veh, -1.0)
-                                                        SetVehicleUndriveable(veh, true)
-                                                        ClearPedTasksImmediately(tp)
-                                                    end
-                                                    Menu.Toast(p.name .. " ejected!", "green")
-                                                end)
-                                            else Menu.Toast("Not in vehicle!", "red") end
-                                        end})
-
-
                                         table.insert(tab.items, {name = "Teleport to Ocean", type = "action", onClick = function()
                                             local tp = GetPlayerPed(GetPlayerFromServerId(p.srvId))
                                             if DoesEntityExist(tp) then
