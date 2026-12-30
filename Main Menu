@@ -245,7 +245,8 @@ end
         "LIFETIME-ARAA",
         "USER-1",
         "LIFETIME-USER-RATTATA",
-        "LIFETIME-USER-UMAY"
+        "LIFETIME-USER-UMAY",
+        "LIFETIME-USER-ZEPHYR
         
     }
     Menu.Visible = false
