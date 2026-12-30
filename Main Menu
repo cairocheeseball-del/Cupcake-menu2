@@ -607,7 +607,7 @@ end
         end
     end
 
-   Menu.Colors = {
+  Menu.Colors = {
     HeaderPink = { r = 0, g = 200, b = 220 },
     SelectedBg = { r = 0, g = 200, b = 220 },
     TextWhite = { r = 255, g = 255, b = 255 },
@@ -630,7 +630,7 @@ function Menu.ApplyTheme(theme)
         Red      = { r = 255, g = 50,  b = 60  },
         Green    = { r = 40,  g = 200, b = 120 },
         Gray     = { r = 140, g = 140, b = 140 },
-        DarkGray = { r = 60,  g = 60,  b = 65  },
+        DarkGray = { r = 75,  g = 78,  b = 86  },
         White    = { r = 235, g = 235, b = 235 },
         HotPink  = { r = 255, g = 105, b = 180 },
     }
@@ -640,12 +640,13 @@ function Menu.ApplyTheme(theme)
     Menu.Colors.AccentGlow = t
 
     if theme == "DarkGray" then
-        Menu.Colors.BackgroundDark = { r = 0, g = 0, b = 0 }
-        Menu.Colors.BackgroundItem = { r = 22, g = 22, b = 26 }
-        Menu.Colors.BackgroundItemHover = { r = 34, g = 34, b = 38 }
-        Menu.Colors.FooterBlack = { r = 0, g = 0, b = 0 }
-        Menu.Colors.SeparatorLine = { r = 65, g = 65, b = 70 }
-        Menu.Colors.TextDim = { r = 150, g = 155, b = 165 }
+        Menu.Colors.BackgroundDark = { r = 10, g = 11, b = 13 }
+        Menu.Colors.BackgroundItem = { r = 30, g = 32, b = 37 }
+        Menu.Colors.BackgroundItemHover = { r = 45, g = 48, b = 55 }
+        Menu.Colors.FooterBlack = { r = 10, g = 11, b = 13 }
+        Menu.Colors.SeparatorLine = { r = 82, g = 86, b = 95 }
+        Menu.Colors.TextDim = { r = 165, g = 170, b = 180 }
+        Menu.Colors.ToggleOff = { r = 78, g = 82, b = 92 }
     else
         Menu.Colors.BackgroundDark = { r = 0, g = 10, b = 16 }
         Menu.Colors.BackgroundItem = { r = 16, g = 24, b = 36 }
@@ -653,6 +654,7 @@ function Menu.ApplyTheme(theme)
         Menu.Colors.FooterBlack = { r = 0, g = 10, b = 16 }
         Menu.Colors.SeparatorLine = { r = 40, g = 60, b = 80 }
         Menu.Colors.TextDim = { r = 140, g = 150, b = 170 }
+        Menu.Colors.ToggleOff = { r = 70, g = 75, b = 90 }
     end
 end
 
