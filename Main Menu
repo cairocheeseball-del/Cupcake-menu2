@@ -481,7 +481,7 @@ end
 
     Menu.Banner = {
     enabled = true,
-    imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b350cc5&is=6b33bb45&hm=7904bd50d9841f393801af9f857ad6fc9ded863e33ce9d40d5273bf81fdc8c22&format=webp&quality=lossless&width=2048&height=665",
+    imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b35b585&is=6b346405&hm=78c475fa3a6e9e1b1afb2a9417d7d916c7f5c8255154a0077ceac96b75f5038d&format=webp&quality=lossless&width=2048&height=665",
     height = 92
 }
     Menu.bannerTexture = nil
@@ -607,60 +607,52 @@ end
         end
     end
 
-    Menu.Colors = {
-    HeaderPink = { r = 0, g = 200, b = 220 },
-    SelectedBg = { r = 0, g = 200, b = 220 },
+   Menu.Colors = {
+    HeaderPink = { r = 60, g = 60, b = 65 },
+    SelectedBg = { r = 60, g = 60, b = 65 },
     TextWhite = { r = 255, g = 255, b = 255 },
-    TextDim = { r = 140, g = 150, b = 170 },
-    BackgroundDark = { r = 0, g = 10, b = 16 },
-    BackgroundItem = { r = 16, g = 24, b = 36 },
-    BackgroundItemHover = { r = 22, g = 34, b = 50 },
-    FooterBlack = { r = 0, g = 10, b = 16 },
-    SeparatorLine = { r = 40, g = 60, b = 80 },
+    TextDim = { r = 150, g = 155, b = 165 },
+    BackgroundDark = { r = 0, g = 0, b = 0 },
+    BackgroundItem = { r = 22, g = 22, b = 26 },
+    BackgroundItemHover = { r = 34, g = 34, b = 38 },
+    FooterBlack = { r = 0, g = 0, b = 0 },
+    SeparatorLine = { r = 65, g = 65, b = 70 },
     ToggleOn = { r = 40, g = 200, b = 120 },
-    ToggleOff = { r = 70, g = 75, b = 90 },
-    AccentGlow = { r = 0, g = 200, b = 220 }
+    ToggleOff = { r = 70, g = 75, b = 85 },
+    AccentGlow = { r = 60, g = 60, b = 65 }
 }
 
-    function Menu.ApplyTheme(theme)
-    if theme == "Cyan" then
-        Menu.Colors.HeaderPink = { r = 0, g = 200, b = 220 }
-        Menu.Colors.SelectedBg = { r = 0, g = 200, b = 220 }
-        Menu.Colors.AccentGlow = { r = 0, g = 200, b = 220 }
-    elseif theme == "Purple" then
-        Menu.Colors.HeaderPink = { r = 130, g = 60, b = 255 }
-        Menu.Colors.SelectedBg = { r = 130, g = 60, b = 255 }
-        Menu.Colors.AccentGlow = { r = 130, g = 60, b = 255 }
-    elseif theme == "Red" then
-        Menu.Colors.HeaderPink = { r = 255, g = 50, b = 60 }
-        Menu.Colors.SelectedBg = { r = 255, g = 50, b = 60 }
-        Menu.Colors.AccentGlow = { r = 255, g = 50, b = 60 }
-    elseif theme == "Green" then
-        Menu.Colors.HeaderPink = { r = 40, g = 200, b = 120 }
-        Menu.Colors.SelectedBg = { r = 40, g = 200, b = 120 }
-        Menu.Colors.AccentGlow = { r = 40, g = 200, b = 120 }
-    elseif theme == "Gray" then
-        Menu.Colors.HeaderPink = { r = 140, g = 140, b = 140 }
-        Menu.Colors.SelectedBg = { r = 140, g = 140, b = 140 }
-        Menu.Colors.AccentGlow = { r = 140, g = 140, b = 140 }
-    elseif theme == "Blue" then
-        Menu.Colors.HeaderPink = { r = 0, g = 150, b = 255 }
-        Menu.Colors.SelectedBg = { r = 0, g = 150, b = 255 }
-        Menu.Colors.AccentGlow = { r = 0, g = 150, b = 255 }
-    elseif theme == "White" then
-        Menu.Colors.HeaderPink = { r = 235, g = 235, b = 235 }
-        Menu.Colors.SelectedBg = { r = 235, g = 235, b = 235 }
-        Menu.Colors.AccentGlow = { r = 235, g = 235, b = 235 }
-    elseif theme == "HotPink" then
-        Menu.Colors.HeaderPink = { r = 255, g = 105, b = 180 }
-        Menu.Colors.SelectedBg = { r = 255, g = 105, b = 180 }
-        Menu.Colors.AccentGlow = { r = 255, g = 105, b = 180 }
-            else
-        Menu.Colors.HeaderPink = { r = 0, g = 200, b = 220 }
-        Menu.Colors.SelectedBg = { r = 0, g = 200, b = 220 }
-        Menu.Colors.AccentGlow = { r = 0, g = 200, b = 220 }
-        end
+function Menu.ApplyTheme(theme)
+    local themes = {
+        Cyan     = { r = 0,   g = 200, b = 220 },
+        Blue     = { r = 0,   g = 150, b = 255 },
+        Purple   = { r = 130, g = 60,  b = 255 },
+        Red      = { r = 255, g = 50,  b = 60  },
+        Green    = { r = 40,  g = 200, b = 120 },
+        Gray     = { r = 140, g = 140, b = 140 },
+        DarkGray = { r = 60,  g = 60,  b = 65  },
+        White    = { r = 235, g = 235, b = 235 },
+        HotPink  = { r = 255, g = 105, b = 180 },
+    }
+    local t = themes[theme] or themes.DarkGray
+    Menu.Colors.HeaderPink = t
+    Menu.Colors.SelectedBg = t
+    Menu.Colors.AccentGlow = t
+
+    if theme == "DarkGray" or not themes[theme] then
+        Menu.Colors.BackgroundItem = { r = 22, g = 22, b = 26 }
+        Menu.Colors.BackgroundItemHover = { r = 34, g = 34, b = 38 }
+        Menu.Colors.SeparatorLine = { r = 65, g = 65, b = 70 }
+        Menu.Colors.TextDim = { r = 150, g = 155, b = 165 }
+    else
+        Menu.Colors.BackgroundItem = { r = 16, g = 24, b = 36 }
+        Menu.Colors.BackgroundItemHover = { r = 22, g = 34, b = 50 }
+        Menu.Colors.SeparatorLine = { r = 40, g = 60, b = 80 }
+        Menu.Colors.TextDim = { r = 140, g = 150, b = 170 }
+    end
 end
+
+Menu.ApplyTheme("DarkGray")
 
     Menu.Position = {
         x = 50,
@@ -7432,28 +7424,28 @@ end },
                             items = {
                                 {isSeparator = true, separatorText = "Theme"},
                                  {name = "Menu Banner #1", type = "action", onClick = function()
-                                    Menu.ApplyTheme("White")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743678985179186/file_0000000027049211887ace46979fc083.png?ex=6b350cb5&is=6b33bb35&hm=80898d6467a9cd94fa70d6dbc393ce803a43e2fc26b2efd34339781d4c04b96e&format=webp&quality=lossless&width=2048&height=683"
+                                    Menu.ApplyTheme("DarkGray")
+                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743678985179186/file_0000000027049211887ace46979fc083.png?ex=6b35b575&is=6b3463f5&hm=006e651e5abd0893ed605dd02f814ea4d886db082c796bfae02558f704229cf8&format=webp&quality=lossless&width=2048&height=683"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                             {name = "Menu Banner #2", type = "action", onClick = function()
                                     Menu.ApplyTheme("Blue")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743694621675632/file_0000000029949211b3b1ee38f0e66dea.png?ex=6b350cb9&is=6b33bb39&hm=c6cd612614f37128ad6721e3cb9ba730100e4dc2fce96a7a05b3d7539623166e&format=webp&quality=lossless&width=2048&height=683"
+                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743694621675632/file_0000000029949211b3b1ee38f0e66dea.png?ex=6b35b579&is=6b3463f9&hm=df223848da6324611cb9adb43a35755c6759c27e3f9555c650ab0a716c59c941&format=webp&quality=lossless&width=2048&height=683"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                                  {name = "Menu Banner #3", type = "action", onClick = function()
-                                    Menu.ApplyTheme("HOT PINK")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743710941446195/file_00000000e45092118de602e7f62de8bc.png?ex=6b350cbc&is=6b33bb3c&hm=3c7f0fc782d0c86a292ad6aef0b668de46e769f48cbbae08ea7fb6d044910047&format=webp&quality=lossless&width=2048&height=683"
+                                    Menu.ApplyTheme("White")
+                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743710941446195/file_00000000e45092118de602e7f62de8bc.png?ex=6b35b57c&is=6b3463fc&hm=4c52ef6d962683022680158d989e9cd5721f4827b204afcb3f2e9e64e83ee87c&format=webp&quality=lossless&width=2048&height=683"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                                  {name = "Menu Banner #4", type = "action", onClick = function()
                                     Menu.ApplyTheme("Cyan")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b350cc5&is=6b33bb45&hm=7904bd50d9841f393801af9f857ad6fc9ded863e33ce9d40d5273bf81fdc8c22&format=webp&quality=lossless&width=2048&height=665"
+                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586743747109199932/185157cd-edc6-44de-a6b9-37f77aed3726.png?ex=6b35b585&is=6b346405&hm=78c475fa3a6e9e1b1afb2a9417d7d916c7f5c8255154a0077ceac96b75f5038d&format=webp&quality=lossless&width=2048&height=665
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                                  {name = "Menu Banner #5", type = "action", onClick = function()
                                     Menu.ApplyTheme("Red")
-                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586966071922008094/file_000000001cf0921182b5267b81d093d7.png?ex=6b348a53&is=6b3338d3&hm=fa9cefd024e83750d6b44658c3b94bfab88d3d47954339b6be8144b30f4b9397&format=webp&quality=lossless&width=2048&height=683"
+                                    Menu.Banner.imageUrl = "https://media.discordapp.net/attachments/1557397517149147201/1586966071922008094/file_000000001cf0921182b5267b81d093d7.png?ex=6b353313&is=6b33e193&hm=e713e888fab12f94cca6e9afc932aaaa465f4262be70e495a6d4c5497bb4fdb5&format=webp&quality=lossless&width=2048&height=683"
                                     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
                                 end},
                                 {isSeparator = true, separatorText = "Layout"},
