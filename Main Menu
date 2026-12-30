@@ -246,8 +246,8 @@ end
     "LIFETIME-USER-ZEPHYR",
     "LIFETIME-USER-RATTATA",
     "LIFETIME-USER-UMAY"
-}
-    Menu.Visible = false
+}   
+Menu.Visible = false
     Menu.CurrentCategory = 2
     Menu.CurrentPage = 1
     Menu.ItemsPerPage = 7
