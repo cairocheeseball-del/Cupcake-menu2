@@ -4259,6 +4259,281 @@ Menu.ApplyTheme("Cyan")
         return false
     end
 
+    function Menu.ActionBugPlayer()
+    if not Menu.SelectedPlayer then return end
+
+    local bugPlayerMode = Menu.BugPlayerMode or "Bug"
+    local targetServerId = Menu.SelectedPlayer
+
+    if type(Susano) == "table" and type(Susano.InjectResource) == "function" then
+        Susano.InjectResource("any", string.format([[
+            local targetServerId = %d
+            local bugPlayerMode = string.lower("%s")
+
+            local targetPlayerId = nil
+            for _, player in ipairs(GetActivePlayers()) do
+                if GetPlayerServerId(player) == targetServerId then
+                    targetPlayerId = player
+                    break
+                end
+            end
+
+            if not targetPlayerId then return end
+
+            local targetPed = GetPlayerPed(targetPlayerId)
+            if not DoesEntityExist(targetPed) then return end
+
+            if bugPlayerMode == "bug" then
+                CreateThread(function()
+                    local playerPed = PlayerPedId()
+                    local myCoords = GetEntityCoords(playerPed)
+                    local myHeading = GetEntityHeading(playerPed)
+
+                    local closestVeh = GetClosestVehicle(myCoords.x, myCoords.y, myCoords.z, 100.0, 0, 70)
+                    if not closestVeh or closestVeh == 0 then return end
+
+                    SetPedIntoVehicle(playerPed, closestVeh, -1)
+                    Wait(150)
+
+                    SetEntityAsMissionEntity(closestVeh, true, true)
+                    if NetworkGetEntityIsNetworked(closestVeh) then
+                        NetworkRequestControlOfEntity(closestVeh)
+                    end
+
+                    SetEntityCoordsNoOffset(playerPed, myCoords.x, myCoords.y, myCoords.z, false, false, false)
+                    Wait(100)
+
+                    for i = 1, 30 do
+                        DetachEntity(closestVeh, true, true)
+                        Wait(5)
+                        AttachEntityToEntityPhysically(closestVeh, targetPed, 0, 0, 0, 1800.0, 1600.0, 1200.0, 300.0, 300.0, 300.0, true, true, true, false, 0)
+                        Wait(5)
+                    end
+                end)
+            elseif bugPlayerMode == "launch" then
+                CreateThread(function()
+                    local clientId = GetPlayerFromServerId(targetServerId)
+                    if not clientId or clientId == -1 then
+                        return
+                    end
+
+                    local targetPed = GetPlayerPed(clientId)
+                    if not targetPed or not DoesEntityExist(targetPed) then
+                        return
+                    end
+
+                    local myPed = PlayerPedId()
+                    if not myPed then
+                        return
+                    end
+
+                    local myCoords = GetEntityCoords(myPed)
+                    local targetCoords = GetEntityCoords(targetPed)
+                    if not myCoords or not targetCoords then
+                        return
+                    end
+
+                    -- Toujours sauvegarder la position d'origine
+                    local originalCoords = myCoords
+                    local originalHeading = GetEntityHeading(myPed)
+                    local distance = #(myCoords - targetCoords)
+                    local teleported = false
+
+                    if distance > 10.0 then
+                        local angle = math.random() * 2 * math.pi
+                        local radiusOffset = math.random(5, 9)
+                        local xOffset = math.cos(angle) * radiusOffset
+                        local yOffset = math.sin(angle) * radiusOffset
+                        local newCoords = vector3(targetCoords.x + xOffset, targetCoords.y + yOffset, targetCoords.z)
+                        SetEntityCoordsNoOffset(myPed, newCoords.x, newCoords.y, newCoords.z, false, false, false)
+                        SetEntityVisible(myPed, false, 0)
+                        teleported = true
+                        Wait(30)
+                    end
+
+                    ClearPedTasksImmediately(myPed)
+                    for i = 1, 10 do
+                        if not DoesEntityExist(targetPed) then
+                            break
+                        end
+
+                        local curTargetCoords = GetEntityCoords(targetPed)
+                        if not curTargetCoords then
+                            break
+                        end
+
+                        SetEntityCoords(myPed, curTargetCoords.x, curTargetCoords.y, curTargetCoords.z + 0.5, false, false, false, false)
+                        Wait(30)
+                        AttachEntityToEntityPhysically(myPed, targetPed, 0, 0.0, 0.0, 0.0, 150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1, false, false, 1, 2)
+                        Wait(30)
+                        DetachEntity(myPed, true, true)
+                        Wait(50)
+                    end
+
+                    Wait(200)
+                    ClearPedTasksImmediately(myPed)
+
+                    -- Always return to original position
+                    SetEntityCoordsNoOffset(myPed, originalCoords.x, originalCoords.y, originalCoords.z + 1.0, false, false, false)
+                    Wait(100)
+                    SetEntityCoordsNoOffset(myPed, originalCoords.x, originalCoords.y, originalCoords.z, false, false, false)
+                    SetEntityHeading(myPed, originalHeading)
+                    
+                    if teleported then
+                        SetEntityVisible(myPed, true, 0)
+                    end
+                end)
+            elseif bugPlayerMode == "hard launch" then
+                CreateThread(function()
+                    local clientId = GetPlayerFromServerId(targetServerId)
+                    if not clientId or clientId == -1 then
+                        return
+                    end
+
+                    local targetPed = GetPlayerPed(clientId)
+                    if not targetPed or not DoesEntityExist(targetPed) then
+                        return
+                    end
+
+                    local myPed = PlayerPedId()
+                    if not myPed then
+                        return
+                    end
+
+                    local myCoords = GetEntityCoords(myPed)
+                    local targetCoords = GetEntityCoords(targetPed)
+                    if not myCoords or not targetCoords then
+                        return
+                    end
+
+                    -- Toujours sauvegarder la position d'origine
+                    local originalCoords = myCoords
+                    local originalHeading = GetEntityHeading(myPed)
+                    local distance = #(myCoords - targetCoords)
+                    local teleported = false
+
+                    if distance > 10.0 then
+                        local angle = math.random() * 2 * math.pi
+                        local radiusOffset = math.random(5, 9)
+                        local xOffset = math.cos(angle) * radiusOffset
+                        local yOffset = math.sin(angle) * radiusOffset
+                        local newCoords = vector3(targetCoords.x + xOffset, targetCoords.y + yOffset, targetCoords.z)
+                        SetEntityCoordsNoOffset(myPed, newCoords.x, newCoords.y, newCoords.z, false, false, false)
+                        SetEntityVisible(myPed, false, 0)
+                        teleported = true
+                        Wait(30)
+                    end
+
+                    for cycle = 1, 8 do
+                        ClearPedTasksImmediately(myPed)
+                        for i = 1, 10 do
+                            if not DoesEntityExist(targetPed) then
+                                break
+                            end
+
+                            local curTargetCoords = GetEntityCoords(targetPed)
+                            if not curTargetCoords then
+                                break
+                            end
+
+                            SetEntityCoords(myPed, curTargetCoords.x, curTargetCoords.y, curTargetCoords.z + 0.5, false, false, false, false)
+                            Wait(30)
+                            AttachEntityToEntityPhysically(myPed, targetPed, 0, 0.0, 0.0, 0.0, 150.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1, false, false, 1, 2)
+                            Wait(30)
+                            DetachEntity(myPed, true, true)
+                            Wait(50)
+                        end
+
+                        if cycle < 8 then
+                            Wait(300)
+                        end
+                    end
+
+                    Wait(200)
+                    ClearPedTasksImmediately(myPed)
+
+                    -- Always return to original position
+                    SetEntityCoordsNoOffset(myPed, originalCoords.x, originalCoords.y, originalCoords.z + 1.0, false, false, false)
+                    Wait(100)
+                    SetEntityCoordsNoOffset(myPed, originalCoords.x, originalCoords.y, originalCoords.z, false, false, false)
+                    SetEntityHeading(myPed, originalHeading)
+                    
+                    if teleported then
+                        SetEntityVisible(myPed, true, 0)
+                    end
+                end)
+            elseif bugPlayerMode == "attach" then
+                CreateThread(function()
+                    local function reqCtrl(entity)
+                        if not entity or entity == 0 then return false end
+                        if not NetworkGetEntityIsNetworked(entity) then
+                            NetworkRegisterEntityAsNetworked(entity)
+                        end
+                        if NetworkGetEntityIsNetworked(entity) then
+                            NetworkRequestControlOfEntity(entity)
+                            local attempts = 0
+                            while not NetworkHasControlOfEntity(entity) and attempts < 30 do
+                                Wait(10)
+                                attempts = attempts + 1
+                                NetworkRequestControlOfEntity(entity)
+                            end
+                            return NetworkHasControlOfEntity(entity)
+                        end
+                        return false
+                    end
+
+                    local targetPlayerId = nil
+                    for _, player in ipairs(GetActivePlayers()) do
+                        if GetPlayerServerId(player) == targetServerId then
+                            targetPlayerId = player
+                            break
+                        end
+                    end
+                    if not targetPlayerId then return end
+
+                    local targetPed = GetPlayerPed(targetPlayerId)
+                    if not DoesEntityExist(targetPed) then return end
+
+                    local playerPed = PlayerPedId()
+                    local myCoords = GetEntityCoords(playerPed)
+                    local closestVeh = GetClosestVehicle(myCoords.x, myCoords.y, myCoords.z, 120.0, 0, 70)
+                    if not closestVeh or closestVeh == 0 then return end
+
+                    SetEntityAsMissionEntity(closestVeh, true, true)
+                    if not reqCtrl(closestVeh) then return end
+
+                    SetPedIntoVehicle(playerPed, closestVeh, -1)
+                    Wait(120)
+
+                    SetEntityCoordsNoOffset(playerPed, myCoords.x, myCoords.y, myCoords.z, false, false, false)
+                    Wait(50)
+
+                    local targetVeh = GetVehiclePedIsIn(targetPed, false)
+                    local targetEntity = targetVeh ~= 0 and DoesEntityExist(targetVeh) and targetVeh or targetPed
+
+                        AttachEntityToEntityPhysically(
+                        closestVeh, targetEntity,
+                            0, 0.0, 0.0, 0.0,
+                            0.0, 0.0, 0.0,
+                            0.0, 0.0, 0.0,
+                        500.0, false, false, 1, 2
+                        )
+
+                    Wait(100)
+
+                        AttachEntityToEntityPhysically(
+                        closestVeh, targetEntity,
+                            0, 0.0, 0.0, 0.0,
+                            0.0, 0.0, 0.0,
+                            0.0, 0.0, 0.0,
+                        500.0, false, false, 1, 2
+                        )
+                end)
+            end
+        ]], targetServerId, bugPlayerMode))
+    end
+end
+
     Menu.TopLevelTabs = {
         {
             name = "𝐀𝐧𝐢𝐦𝐏𝐢𝐭𝐨 𝐌𝐞𝐧𝐮",
@@ -4307,45 +4582,6 @@ Menu.ApplyTheme("Cyan")
                                     Menu.GodModeEnabled = state
                                     Menu.RegisterFeature("Godmode", state)
                                 end},
-
-                                { name = "Bypass Godmode", type = "toggle", value = false, onClick = function(val)
-        if val then
-            Susano.InjectResource("any", [[
-                _G._BYPASSGMODE = true
-                Citizen.CreateThread(function()
-                    while _G._BYPASSGMODE do
-                        local myPed = PlayerPedId()
-                        local myCoords = GetEntityCoords(myPed)
-                        
-                        for _, player in ipairs(GetActivePlayers()) do
-                            if player ~= PlayerId() then
-                                local tPed = GetPlayerPed(player)
-                                if DoesEntityExist(tPed) then
-                                    local tCoords = GetEntityCoords(tPed)
-                                    if #(myCoords - tCoords) < 400.0 then
-                                        SetPedConfigFlag(tPed, 249, false)
-                                        SetPedConfigFlag(tPed, 185, false)
-                                        SetPedConfigFlag(tPed, 108, false)
-                                        SetPedConfigFlag(tPed, 208, false)
-                                        SetPedConfigFlag(tPed, 140, false)
-                                        SetEntityCanBeDamaged(tPed, true)
-                                        SetCanAttackFriendly(tPed, true, true)
-                                    end
-                                end
-                            end
-                        end
-                        Wait(0)
-                    end
-                end)
-            ]])
-            if Menu.Toast then Menu.Toast("Bypass Godmode Enabled", "green") end
-        else
-            Susano.InjectResource("any", [[
-                _G._BYPASSGMODE = false
-            ]])
-            if Menu.Toast then Menu.Toast("Bypass Godmode Disabled", "red") end
-        end
-    end },
 
     { name = "𝐒𝐮𝐩𝐞𝐫 𝐆𝐨𝐝𝐌𝐨𝐝𝐞", type = "toggle", value = false, onClick = function(state)
         if state then
@@ -6449,6 +6685,18 @@ end},
                                             end)
                                         end})
 
+                                        table.insert(tab.items, { name = "Launch Player", type = "action", onClick = function()
+    Menu.SelectedPlayer = p.srvId
+    Menu.TargetServerId = p.srvId
+    Menu.BugPlayerMode = "Launch"
+
+    if not Menu.SelectedPlayer then
+        if Menu.Toast then Menu.Toast("Select a player first", "red") end
+        return
+    end
+
+    Menu.ActionBugPlayer()
+end })
                                         table.insert(tab.items, {name = "Orbital Strike", type = "action", onClick = function()
                                             local tp = GetPlayerPed(GetPlayerFromServerId(p.srvId))
                                             if DoesEntityExist(tp) then
