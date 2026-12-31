@@ -631,7 +631,7 @@ function Menu.ApplyTheme(theme)
         Red      = { r = 255, g = 50,  b = 60  },
         Green    = { r = 40,  g = 200, b = 120 },
         Gray     = { r = 140, g = 140, b = 140 },
-        DarkGray = { r = 75,  g = 78,  b = 86  },
+        DarkGray = { r = 160, g = 160, b = 160 },
         White    = { r = 235, g = 235, b = 235 },
         HotPink  = { r = 255, g = 105, b = 180 },
     }
@@ -641,13 +641,14 @@ function Menu.ApplyTheme(theme)
     Menu.Colors.AccentGlow = t
 
     if theme == "DarkGray" then
-        Menu.Colors.BackgroundDark = { r = 10, g = 11, b = 13 }
-        Menu.Colors.BackgroundItem = { r = 30, g = 32, b = 37 }
-        Menu.Colors.BackgroundItemHover = { r = 45, g = 48, b = 55 }
-        Menu.Colors.FooterBlack = { r = 10, g = 11, b = 13 }
-        Menu.Colors.SeparatorLine = { r = 82, g = 86, b = 95 }
-        Menu.Colors.TextDim = { r = 165, g = 170, b = 180 }
-        Menu.Colors.ToggleOff = { r = 78, g = 82, b = 92 }
+        Menu.Colors.BackgroundDark = { r = 28, g = 28, b = 28 }
+        Menu.Colors.BackgroundItem = { r = 20, g = 20, b = 20 }
+        Menu.Colors.BackgroundItemHover = { r = 36, g = 36, b = 36 }
+        Menu.Colors.FooterBlack = { r = 22, g = 22, b = 22 }
+        Menu.Colors.SeparatorLine = { r = 70, g = 70, b = 70 }
+        Menu.Colors.TextDim = { r = 180, g = 180, b = 180 }
+        Menu.Colors.ToggleOff = { r = 45, g = 45, b = 45 }
+        Menu.Colors.ToggleOn = { r = 200, g = 200, b = 200 }
     else
         Menu.Colors.BackgroundDark = { r = 0, g = 10, b = 16 }
         Menu.Colors.BackgroundItem = { r = 16, g = 24, b = 36 }
@@ -656,6 +657,7 @@ function Menu.ApplyTheme(theme)
         Menu.Colors.SeparatorLine = { r = 40, g = 60, b = 80 }
         Menu.Colors.TextDim = { r = 140, g = 150, b = 170 }
         Menu.Colors.ToggleOff = { r = 70, g = 75, b = 90 }
+        Menu.Colors.ToggleOn = { r = 40, g = 200, b = 120 }
     end
 end
 
@@ -4259,15 +4261,15 @@ Menu.ApplyTheme("Cyan")
 
     Menu.TopLevelTabs = {
         {
-            name = "MAIN MENU",
+            name = "𝐀𝐧𝐢𝐦𝐏𝐢𝐭𝐨 𝐌𝐞𝐧𝐮",
             categories = {
 
                 {
-                    name = "PLAYER",
+                    name = "𝐏𝐥𝐚𝐲𝐞𝐫",
                     hasTabs = true,
                     tabs = {
                         {
-                            name = "Self",
+                            name = "𝐒𝐞𝐥𝐟",
                             items = {
                                 {name = "Godmode", type = "toggle", value = false, onClick = function(state)
                                     if state then
@@ -4305,47 +4307,8 @@ Menu.ApplyTheme("Cyan")
                                     Menu.GodModeEnabled = state
                                     Menu.RegisterFeature("Godmode", state)
                                 end},
-                                { name = "Bypass Godmode", type = "toggle", value = false, onClick = function(val)
-        if val then
-            Susano.InjectResource("any", [[
-                _G._BYPASSGMODE = true
-                Citizen.CreateThread(function()
-                    while _G._BYPASSGMODE do
-                        local myPed = PlayerPedId()
-                        local myCoords = GetEntityCoords(myPed)
-                        
-                        for _, player in ipairs(GetActivePlayers()) do
-                            if player ~= PlayerId() then
-                                local tPed = GetPlayerPed(player)
-                                if DoesEntityExist(tPed) then
-                                    local tCoords = GetEntityCoords(tPed)
-                                    if #(myCoords - tCoords) < 400.0 then
-                                        SetPedConfigFlag(tPed, 249, false)
-                                        SetPedConfigFlag(tPed, 185, false)
-                                        SetPedConfigFlag(tPed, 108, false)
-                                        SetPedConfigFlag(tPed, 208, false)
-                                        SetPedConfigFlag(tPed, 140, false)
-                                        SetEntityCanBeDamaged(tPed, true)
-                                        SetCanAttackFriendly(tPed, true, true)
-                                    end
-                                end
-                            end
-                        end
-                        Wait(0)
-                    end
-                end)
-            ]])
-            if Menu.Toast then Menu.Toast("Bypass Godmode Enabled", "green") end
-        else
-            Susano.InjectResource("any", [[
-                _G._BYPASSGMODE = false
-            ]])
-            if Menu.Toast then Menu.Toast("Bypass Godmode Disabled", "red") end
-        end
-    end },
 
-
-    { name = "𝚂𝚞𝚙𝚎𝚛 𝙶𝚘𝚍𝙼𝚘𝚍𝚎", type = "toggle", value = false, onClick = function(state)
+    { name = "𝐒𝐮𝐩𝐞𝐫 𝐆𝐨𝐝𝐌𝐨𝐝𝐞", type = "toggle", value = false, onClick = function(state)
         if state then
             -- Layer 1 + 2: invincible loop + health/armour lock
             -- Runs via Susano.InjectResource("any") so it survives resource
@@ -4438,7 +4401,7 @@ Menu.ApplyTheme("Cyan")
         end
     end },
 
-    { name = "Disable Anti Headshot", type = "toggle", value = false, onClick = function(state)
+    { name = "𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐀𝐧𝐭𝐢 𝐇𝐞𝐚𝐝𝐬𝐡𝐨𝐭", type = "toggle", value = false, onClick = function(state)
         if state then
             Susano.InjectResource("any", [[
                 _G._BYPASSNOHEAD = true
@@ -4464,16 +4427,16 @@ Menu.ApplyTheme("Cyan")
                     end
                 end)
             ]])
-            if Menu.Toast then Menu.Toast("Disable Anti Headshot: ON", "green") end
+            if Menu.Toast then Menu.Toast("𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐀𝐧𝐭𝐢 𝐇𝐞𝐚𝐝𝐬𝐡𝐨𝐭: ON", "green") end
         else
             Susano.InjectResource("any", [[
                 _G._BYPASSNOHEAD = false
             ]])
-            if Menu.Toast then Menu.Toast("Disable Anti Headshot: OFF", "red") end
+            if Menu.Toast then Menu.Toast("𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐀𝐧𝐭𝐢 𝐇𝐞𝐚𝐝𝐬𝐡𝐨𝐭: OFF", "red") end
         end
     end },
 
-                            { name = "Disable Anti Aim", type = "toggle", value = false, onClick = function(val)
+                            { name = "𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐀𝐧𝐭𝐢 𝐀𝐢𝐦", type = "toggle", value = false, onClick = function(val)
         antiAimActive = val
         if val then
             -- Notification pag ON
@@ -4498,7 +4461,7 @@ Menu.ApplyTheme("Cyan")
         end
     end },
 
-                                { name = "Disable Anti Aim2", type = "toggle", value = false, onClick = function(val)
+                                { name = "𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐀𝐧𝐭𝐢 𝐀𝐢𝐦2", type = "toggle", value = false, onClick = function(val)
         antiAimActive2 = val
         if val then
             if Menu.Toast then Menu.Toast("Anti-Aim2 Disabled", "green") end
@@ -4555,7 +4518,7 @@ Menu.ApplyTheme("Cyan")
         end
     end },
 
-    {name = "Anti Carry", type = "toggle", value = false, onClick = function(state)
+    {name = "𝐀𝐧𝐭𝐢 𝐂𝐚𝐫𝐫𝐲", type = "toggle", value = false, onClick = function(state)
                                     if state then
                                         pcall(function() Susano.InjectResource("any", [[
                                             _G.AntiCarry = true
@@ -4584,7 +4547,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Anti Safezone", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐀𝐧𝐭𝐢 𝐒𝐚𝐟𝐞𝐳𝐨𝐧𝐞", type = "toggle", value = false, onClick = function(state)
                                     if state then
                                         pcall(function() Susano.InjectResource("any", [[
                                             _G.AntiSafezone = true
@@ -4612,17 +4575,17 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "No Clip", type = "toggle", hasSlider = true, sliderMin = 0.5, sliderMax = 10.0, sliderStep = 0.5, sliderValue = Menu.NoClipSpeed or 1.0, onClick = function(state)
+                                {name = "𝐍𝐨 𝐂𝐥𝐢𝐩", type = "toggle", hasSlider = true, sliderMin = 0.5, sliderMax = 10.0, sliderStep = 0.5, sliderValue = Menu.NoClipSpeed or 1.0, onClick = function(state)
                                     if state then StartNoClip() else StopNoClip() end
                                     Menu.RegisterFeature("No Clip", state)
                                 end},
 
-                                {name = "Super Jump", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐒𝐮𝐩𝐞𝐫 𝐉𝐮𝐦𝐩", type = "toggle", value = false, onClick = function(state)
                                     Menu.SuperJumpEnabled = state
                                     Menu.RegisterFeature("Super Jump", state)
                                 end},
 
-                                {name = "Infinite Stamina", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐈𝐧𝐟𝐢𝐧𝐢𝐭𝐞 𝐒𝐭𝐚𝐦𝐢𝐧𝐚", type = "toggle", value = false, onClick = function(state)
                                     Menu.InfiniteStaminaEnabled = state
                                     Menu.RegisterFeature("Infinite Stamina", state)
                                 end},
@@ -4630,7 +4593,7 @@ Menu.ApplyTheme("Cyan")
                                 {isSeparator = true, separatorText = "Health"},
 
 
-                                {name = "Revive", type = "selector", options = {"Native", "Script"}, selected = 1},
+                                {name = "𝐑𝐞𝐯𝐢𝐯𝐞", type = "selector", options = {"𝐍𝐚𝐭𝐢𝐯𝐞", "Script"}, selected = 1},
 
                                 -- Susano-converted from Amiwa's original Revive scrollable (Native/
                                 -- Script values). "Native" directly resurrects via the client-side
@@ -4646,7 +4609,7 @@ Menu.ApplyTheme("Cyan")
                                 -- below is the actual action button; it reads the live .selected
                                 -- value by scanning the current tab's items, the same pattern used
                                 -- for Send Player / Sky Launch after the earlier FindItem fix.
-                                {name = "Revive Fire", type = "action", onClick = function()
+                                {name = "𝐑𝐞𝐯𝐢𝐯𝐞 𝐅𝐢𝐫𝐞", type = "action", onClick = function()
                                     local value = "Native"
                                     if Menu.Categories and Menu.OpenedCategory and Menu.CurrentTab then
                                         local category = Menu.Categories[Menu.OpenedCategory]
@@ -4723,7 +4686,7 @@ Menu.ApplyTheme("Cyan")
                                         end
                                     end
                                 end},
-                                {name = "Reset All Status", type = "action", onClick = function()
+                                {name = "𝐑𝐞𝐬𝐞𝐭 𝐀𝐥𝐥 𝐒𝐭𝐚𝐭𝐮𝐬", type = "action", onClick = function()
                                     pcall(function() TriggerEvent("esx_basicneeds:healPlayer") end)
                                     pcall(function() Susano.InjectResource("any", [[
                                         TriggerServerEvent("hud:server:RelieveStress", 10000)
@@ -4742,7 +4705,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("Status reset!", "green")
                                 end},
 
-                                {name = "Hunger & Thirst", type = "action", onClick = function()
+                                {name = "𝐇𝐮𝐧𝐠𝐞𝐫 & 𝐓𝐡𝐢𝐫𝐬𝐭", type = "action", onClick = function()
                                     if GetResourceState("rryban_secure") == "started" then
                                         pcall(function() Susano.InjectResource("esx_basicneeds", [[
                                             TriggerEvent("esx_status:set", "hunger", 1000000)
@@ -4787,7 +4750,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("Hunger & Thirst refilled!", "green")
                                 end},
 
-                                {name = "Remove Stress", type = "action", onClick = function()
+                                {name = "𝐑𝐞𝐦𝐨𝐯𝐞 𝐒𝐭𝐫𝐞𝐬𝐬", type = "action", onClick = function()
                                     if GetResourceState("esx_status") == "started" then
                                         pcall(function() Susano.InjectResource("any", [[
                                             TriggerEvent("esx_status:set", "stress", 0)
@@ -4810,26 +4773,26 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("Stress removed!", "green")
                                 end},
 
-                                {name = "Suicide", type = "action", onClick = function()
+                                {name = "𝐒𝐮𝐢𝐜𝐢𝐝𝐞", type = "action", onClick = function()
                                     Menu.SafeExec([[SetEntityHealth(PlayerPedId(), 0)]])
                                 end},
                                 
                                 {isSeparator = true, separatorText = "Health & Armor"},
 
-                                {name = "Health Slider", type = "slider", min = 0, max = 200, step = 10, value = 200, onClick = function(sel, val)
+                                {name = "𝐇𝐞𝐚𝐥𝐭𝐡 𝐒𝐥𝐢𝐝𝐞𝐫", type = "slider", min = 0, max = 200, step = 10, value = 200, onClick = function(sel, val)
                                     SetEntityHealth(PlayerPedId(), val)
                                     Menu.Toast("Health set to " .. val, "green")
                                 end},
 
-                                {name = "Armour Slider", type = "slider", min = 0, max = 100, step = 10, value = 100, onClick = function(sel, val)
+                                {name = "𝐀𝐫𝐦𝐨𝐮𝐫 𝐒𝐥𝐢𝐝𝐞𝐫", type = "slider", min = 0, max = 100, step = 10, value = 100, onClick = function(sel, val)
                                     SetPedArmour(PlayerPedId(), val)
                                     Menu.Toast("Armour set to " .. val, "green")
                                 end},
 
 
-                                {isSeparator = true, separatorText = "txAdmin Options"},
+                                {isSeparator = true, separatorText = "𝐓𝐗𝐀𝐃𝐌𝐈𝐍"},
 
-                                {name = "txAdmin Player IDs", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐭𝐱𝐀𝐝𝐦𝐢𝐧 𝐏𝐥𝐚𝐲𝐞𝐫 𝐈𝐃𝐬", type = "toggle", value = false, onClick = function(state)
                                     Menu.txAdminPlayerIDs = state
                                     Menu.RegisterFeature("txAdmin Player IDs", state)
                                     if state then
@@ -4860,7 +4823,7 @@ Menu.ApplyTheme("Cyan")
                                 end},
 
 
-                                {name = "Disable All txAdmin", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐀𝐥𝐥 𝐭𝐱𝐀𝐝𝐦𝐢𝐧", type = "toggle", value = false, onClick = function(state)
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("monitor", state and [[
                                             _G.txDisableAll = true
@@ -4870,7 +4833,7 @@ Menu.ApplyTheme("Cyan")
                                     else Menu.Toast("Susano unavailable!", "red") end
                                 end},
 
-                                {name = "Disable txAdmin Teleport", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐭𝐱𝐀𝐝𝐦𝐢𝐧 𝐓𝐞𝐥𝐞𝐩𝐨𝐫𝐭", type = "toggle", value = false, onClick = function(state)
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("monitor", state and [[
                                             RegisterNetEvent('txcl:setAdmin') AddEventHandler('txcl:setAdmin', function() CancelEvent() end)
@@ -4880,7 +4843,7 @@ Menu.ApplyTheme("Cyan")
                                 end},
 
                             
-                                {name = "txAdmin Spectate", type = "action", onClick = function()
+                                {name = "𝐭𝐱𝐀𝐝𝐦𝐢𝐧 𝐒𝐩𝐞𝐜𝐭𝐚𝐭𝐞", type = "action", onClick = function()
                                     Menu.OpenInput("Spectate", "Enter Player ID:", function(id)
                                         if not id or id == "" then return end
                                         local targetId = tonumber(id)
@@ -4899,7 +4862,7 @@ Menu.ApplyTheme("Cyan")
                                     end)
                                 end},
 
-                                {name = "txAdmin Heal", type = "action", onClick = function()
+                                {name = "𝐭𝐱𝐀𝐝𝐦𝐢𝐧 𝐇𝐞𝐚𝐥", type = "action", onClick = function()
                                     Menu.OpenInput("Heal", "Enter Player ID (0 = self):", function(id)
                                         if not id or id == "" then return end
                                         local targetId = tonumber(id)
@@ -4915,7 +4878,7 @@ Menu.ApplyTheme("Cyan")
                                 end},
 
 
-                                {name = "txAdmin TP to Waypoint", type = "action", onClick = function()
+                                {name = "𝐭𝐱𝐀𝐝𝐦𝐢𝐧 𝐓𝐏 𝐭𝐨 𝐖𝐚𝐲𝐩𝐨𝐢𝐧𝐭", type = "action", onClick = function()
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("monitor", [[
                                             menuIsAccessible = true
@@ -4925,7 +4888,7 @@ Menu.ApplyTheme("Cyan")
                                     else Menu.Toast("Susano unavailable!", "red") end
                                 end},
 
-                                {name = "txAdmin Godmode", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐭𝐱𝐀𝐝𝐦𝐢𝐧 𝐆𝐨𝐝𝐦𝐨𝐝𝐞", type = "toggle", value = false, onClick = function(state)
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("monitor", string.format([[
                                             menuIsAccessible = true
@@ -4945,11 +4908,11 @@ Menu.ApplyTheme("Cyan")
                                     else Menu.Toast("Susano unavailable!", "red") end
                                 end},
 
-                                                        {name = "Active Features HUD", type = "toggle", value = false, onClick = function(state)
+                                                        {name = "𝐀𝐜𝐭𝐢𝐯𝐞 𝐅𝐞𝐚𝐭𝐮𝐫𝐞𝐬 𝐇𝐔𝐃", type = "toggle", value = false, onClick = function(state)
                                     Menu.ShowActiveHUD = state
                                     Menu.Toast(state and "Active HUD ON" or "Active HUD OFF", state and "green" or "red")
                                 end},
-                                                        {name = "Spectator Detection", type = "toggle", value = false, onClick = function(state)
+                                                        {name = "𝐒𝐩𝐞𝐜𝐭𝐚𝐭𝐨𝐫 𝐃𝐞𝐭𝐞𝐜𝐭𝐢𝐨𝐧", type = "toggle", value = false, onClick = function(state)
                                     Menu.ShowSpectators = state
                                     Menu.Toast(state and "Spectator HUD ON" or "Spectator HUD OFF", state and "green" or "red")
                                 end},
@@ -4957,11 +4920,11 @@ Menu.ApplyTheme("Cyan")
                         },
                         
                         {
-                            name = "Movement",
+                            name = "𝐌𝐨𝐯𝐞𝐦𝐞𝐧𝐭",
                             items = {
-                                {isSeparator = true, separatorText = "Slide"},
+                                {isSeparator = true, separatorText = "𝐒𝐥𝐢𝐝𝐞"},
 
-                                {name = "Slide", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐒𝐥𝐢𝐝𝐞", type = "toggle", value = false, onClick = function(state)
                                     Menu._slideActive  = state
                                     Menu._slideDur     = Menu._slideDur or 500
                                     Menu._slideSpd     = Menu._slideSpd or 1.0
@@ -5023,7 +4986,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {isSeparator = true, separatorText = "Freecam"},
+                                {isSeparator = true, separatorText = "𝐅𝐫𝐞𝐞𝐜𝐚𝐦"},
 
                                 {name = "Freecam", type = "toggle", value = false, onClick = function(state)
                                     if state then
@@ -5248,78 +5211,35 @@ Menu.ApplyTheme("Cyan")
                             }
                         },
                         {
-                            name = "Appearance",
-                            items = {
-                                { name = "PEDMENU", type = "action", onClick = function()
-        local injectCode = [[
-            local config = GetDefaultConfig()
-            config.components = true
-            config.props = true
-            config.ped = true
-            config.headBlend = true
-            config.faceFeatures = true
-            config.headOverlays = true
-            config.tattoos = not Config.RCoreTattoosCompatibility and true
-            OpenShop(config, true, "clothing")
-        ]]
-        Susano.InjectResource("illenium-appearance", injectCode)
-    end },
-
-
-                                {name = "Save Outfit 1", type = "action", onClick = function()
-                                    local ped = PlayerPedId()
-                                    Menu.SavedOutfit1 = {}
-                                    for comp = 0, 11 do
-                                        Menu.SavedOutfit1[comp] = {
-                                            draw = GetPedDrawableVariation(ped, comp),
-                                            tex = GetPedTextureVariation(ped, comp)
-                                        }
-                                    end
-                                end},
-
-                                {name = "Load Outfit 1", type = "action", onClick = function()
-                                    if not Menu.SavedOutfit1 then return end
-                                    local ped = PlayerPedId()
-                                    for comp = 0, 11 do
-                                        if Menu.SavedOutfit1[comp] then
-                                            SetPedComponentVariation(ped, comp, Menu.SavedOutfit1[comp].draw, Menu.SavedOutfit1[comp].tex, 2)
-                                        end
-                                    end
-                                end},
-
-                                {name = "Save Outfit 2", type = "action", onClick = function()
-                                    local ped = PlayerPedId()
-                                    Menu.SavedOutfit2 = {}
-                                    for comp = 0, 11 do
-                                        Menu.SavedOutfit2[comp] = {
-                                            draw = GetPedDrawableVariation(ped, comp),
-                                            tex = GetPedTextureVariation(ped, comp)
-                                        }
-                                    end
-                                end},
-
-                                {name = "Load Outfit 2", type = "action", onClick = function()
-                                    if not Menu.SavedOutfit2 then return end
-                                    local ped = PlayerPedId()
-                                    for comp = 0, 11 do
-                                        if Menu.SavedOutfit2[comp] then
-                                            SetPedComponentVariation(ped, comp, Menu.SavedOutfit2[comp].draw, Menu.SavedOutfit2[comp].tex, 2)
-                                        end
-                                    end
-                                end},
-                            }
-                        }
-                    }
-                },
+                        name = "𝐀𝐩𝐩𝐞𝐚𝐫𝐚𝐧𝐜𝐞", 
+                        hasTabs = true, tabs = {
+    { name = "𝐌𝐚𝐢𝐧", items = {
+        { name = "𝐏𝐞𝐝𝐌𝐞𝐧𝐮", type = "action", onClick = function()
+            local injectCode = [[
+                local config = GetDefaultConfig()
+                config.components = true
+                config.props = true
+                config.ped = true
+                config.headBlend = true
+                config.faceFeatures = true
+                config.headOverlays = true
+                config.tattoos = not Config.RCoreTattoosCompatibility and true
+                OpenShop(config, true, "clothing")
+            ]]
+            Susano.InjectResource("illenium-appearance", injectCode)
+                        end }},
+    }},
+}},
+},   
 
                 {
-                    name = "WEAPON",
+                    name = "𝐖𝐞𝐚𝐩𝐨𝐧",
                     hasTabs = true,
                     tabs = {
                         {
-                            name = "Spawner",
+                            name = "𝐒𝐩𝐚𝐰𝐧𝐞𝐫𝐫",
                             items = {
-                                {name = "Give Weapon", type = "action", onClick = function()
+                                {name = "𝐆𝐢𝐯𝐞 𝐖𝐞𝐚𝐩𝐨𝐧", type = "action", onClick = function()
                                     Menu.OpenInput("Give Weapon", "Enter Weapon Name:", function(val)
                                         if not val or val == "" then return end
                                         val = val:lower()
@@ -5337,7 +5257,7 @@ Menu.ApplyTheme("Cyan")
                                     end)
                                 end},
 
-                                {name = "Bypass Weapon Spoof", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐁𝐲𝐩𝐚𝐬𝐬 𝐖𝐞𝐚𝐩𝐨𝐧 𝐒𝐩𝐨𝐨𝐟", type = "toggle", value = false, onClick = function(state)
                                     _G._RV_BypassWeaponSpoof = state
                                     if not state then
                                         Menu.Toast("Bypass Weapon Spoof OFF", "red")
@@ -5404,7 +5324,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Clear Weapons", type = "action", onClick = function()
+                                {name = "𝐂𝐥𝐞𝐚𝐫 𝐖𝐞𝐚𝐩𝐨𝐧𝐬", type = "action", onClick = function()
                                     pcall(function() Susano.InjectResource("any", [[
                                         local selfPed = PlayerPedId()
                                         RemoveAllPedWeapons(selfPed, true)
@@ -5413,7 +5333,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("Weapons Cleared", "blue")
                                 end},
 
-                                {name = "Give All Weapons", type = "action", onClick = function()
+                                {name = "𝐆𝐢𝐯𝐞 𝐀𝐥𝐥 𝐖𝐞𝐚𝐩𝐨𝐧𝐬", type = "action", onClick = function()
                                     pcall(function() Susano.InjectResource("any", [[
                                         local weapons = {
                                             "weapon_unarmed", "weapon_knife", "weapon_dagger", "weapon_bat", "weapon_bottle", "weapon_crowbar", "weapon_golfclub", "weapon_hammer", "weapon_hatchet", "weapon_machete", "weapon_switchblade", "weapon_nightstick", "weapon_wrench",
@@ -5438,9 +5358,9 @@ Menu.ApplyTheme("Cyan")
                         },
 
                         {
-                            name = "Combat",
+                            name = "𝐂𝐨𝐦𝐛𝐚𝐭",
                             items = {
-                                {name = "Attachments", type = "selector", options = {"Suppressor", "Magazine", "Flashlight", "Scopes", "Grip"}, selected = 1, onClick = function(sel, value)
+                                {name = "𝐀𝐭𝐭𝐚𝐜𝐡𝐦𝐞𝐧𝐭𝐬", type = "selector", options = {"Suppressor", "Magazine", "Flashlight", "Scopes", "Grip"}, selected = 1, onClick = function(sel, value)
                                     local componentMap = {
                                         Suppressor = {0x65EA7EBB, 0x837445AA, 0xA73D4664, 0xC304849A, 0xE608B35E, 0xC6654D78, 0x448892A, 0x3CC6BD52},
                                         Magazine   = {0xED265A1C, 0xD67B4F2D, 0x249A17D5, 0xD9D3AC92, 0x7B0033B3, 0x64F9C62B, 0xCE8C0772, 0x5ED6C128, 0x33BA12E8, 0x81786CA9, 0x10E6BA2B, 0x350966FB, 0xBB46E417, 0x937ED0B7, 0xB9835B2E, 0xB92C6979, 0x334A5203, 0x82158B86, 0xB16A3CD},
@@ -5464,7 +5384,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("Attached: " .. value, "green")
                                 end},
 
-                                {name = "Remove Attachment", type = "selector", options = {"Suppressor", "Magazine", "Flashlight", "Scopes", "Grip"}, selected = 1, onClick = function(sel, value)
+                                {name = "𝐑𝐞𝐦𝐨𝐯𝐞 𝐀𝐭𝐭𝐚𝐜𝐡𝐦𝐞𝐧𝐭", type = "selector", options = {"Suppressor", "Magazine", "Flashlight", "Scopes", "Grip"}, selected = 1, onClick = function(sel, value)
                                     local componentMap = {
                                         Suppressor = {0x65EA7EBB, 0x837445AA, 0xA73D4664, 0xC304849A, 0xE608B35E, 0xC6654D78, 0x448892A, 0x3CC6BD52},
                                         Magazine   = {0xED265A1C, 0xD67B4F2D, 0x249A17D5, 0xD9D3AC92, 0x7B0033B3, 0x64F9C62B, 0xCE8C0772, 0x5ED6C128, 0x33BA12E8, 0x81786CA9, 0x10E6BA2B, 0x350966FB, 0xBB46E417, 0x937ED0B7, 0xB9835B2E, 0xB92C6979, 0x334A5203, 0x82158B86, 0xB16A3CD},
@@ -5488,7 +5408,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("Removed: " .. value, "blue")
                                 end},
 
-                                {name = "Refill Ammo", type = "slider", min = 1, max = 300, step = 1, value = 1, onClick = function(sel, val)
+                                {name = "𝐑𝐞𝐟𝐢𝐥𝐥 𝐀𝐦𝐦𝐨", type = "slider", min = 1, max = 300, step = 1, value = 1, onClick = function(sel, val)
                                     local amt = math.floor(val)
                                     pcall(function() Susano.InjectResource("ox_inventory", string.format([[
                                         local ped = PlayerPedId()
@@ -5499,38 +5419,7 @@ Menu.ApplyTheme("Cyan")
                                     ]], amt)) end)
                                 end},
 
-                                {name = "Anti-Headshot", type = "toggle", value = false, onClick = function(state)
-                                    if state then
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            _G.AntiHeadshot = true
-                                            CreateThread(function()
-                                                local lastHealth = GetEntityHealth(PlayerPedId())
-                                                while _G.AntiHeadshot do
-                                                    local ped = PlayerPedId()
-                                                    SetPedSuffersCriticalHits(ped, false)
-                                                    local health = GetEntityHealth(ped)
-                                                    local _, bone = GetPedLastDamageBone(ped)
-                                                    if bone == 31086 and health < lastHealth then
-                                                        SetEntityHealth(ped, lastHealth)
-                                                        ClearPedLastDamageBone(ped)
-                                                    else
-                                                        lastHealth = health
-                                                    end
-                                                    Wait(0)
-                                                end
-                                            end)
-                                        ]]) end)
-                                        Menu.Toast("Anti-Headshot ON", "green")
-                                    else
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            _G.AntiHeadshot = false
-                                            SetPedSuffersCriticalHits(PlayerPedId(), true)
-                                        ]]) end)
-                                        Menu.Toast("Anti-Headshot OFF", "red")
-                                    end
-                                end},
-
-                                {name = "Ignore Max Range", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐈𝐠𝐧𝐨𝐫𝐞 𝐌𝐚𝐱 𝐑𝐚𝐧𝐠𝐞", type = "toggle", value = false, onClick = function(state)
                                     if state then
                                         pcall(function() Susano.InjectResource("any", [[
                                             _G.IgnoreMaxActive = true
@@ -5548,7 +5437,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "No Recoil", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐍𝐨 𝐑𝐞𝐜𝐨𝐢𝐥", type = "toggle", value = false, onClick = function(state)
                                     if state then
                                         pcall(function() Susano.InjectResource("any", [[
                                             _G.NoRecoilActive = true
@@ -5569,7 +5458,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "No Aim Blocking", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐍𝐨 𝐀𝐢𝐦 𝐁𝐥𝐨𝐜𝐤𝐢𝐧𝐠", type = "toggle", value = false, onClick = function(state)
                                     if state then
                                         pcall(function() Susano.InjectResource("any", [[
                                             _G.NoAimActive = true
@@ -5595,13 +5484,13 @@ Menu.ApplyTheme("Cyan")
                 },
 
                 {
-                    name = "VEHICLE",
+                    name = "𝐕𝐞𝐡𝐢𝐜𝐥𝐞",
                     hasTabs = true,
                     tabs = {
                         {
-                            name = "Mods",
+                            name = "𝐌𝐨𝐝𝐬",
                             items = {
-                                {name = "Godmode Vehicle", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐆𝐨𝐝𝐦𝐨𝐝𝐞 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "toggle", value = false, onClick = function(state)
                                     local ped = PlayerPedId()
                                     if IsPedInAnyVehicle(ped, false) then
                                         local veh = GetVehiclePedIsIn(ped, false)
@@ -5636,7 +5525,7 @@ Menu.ApplyTheme("Cyan")
                                         end
                                     end
                                 end},
-                                {name = "Repair Vehicle", type = "action", onClick = function()
+                                {name = "𝐑𝐞𝐩𝐚𝐢𝐫 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "action", onClick = function()
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
                                         Menu.SafeExec(string.format([[
@@ -5652,12 +5541,12 @@ Menu.ApplyTheme("Cyan")
                                         ]], VehToNet(veh)))
                                     end
                                 end},
-                                {name = "Flip Vehicle", type = "action", onClick = function()
+                                {name = "𝐅𝐥𝐢𝐩 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "action", onClick = function()
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         SetVehicleOnGroundProperly(GetVehiclePedIsIn(PlayerPedId(), false))
                                     end
                                 end},
-                                {name = "Max Upgrade", type = "action", onClick = function()
+                                {name = "𝐌𝐚𝐱 𝐔𝐩𝐠𝐫𝐚𝐝𝐞", type = "action", onClick = function()
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
                                         SetVehicleModKit(veh, 0)
@@ -5671,10 +5560,10 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
                                 {isSeparator = true, separatorText = "Other"},
-                                {name = "Speed Boost", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐒𝐩𝐞𝐞𝐝 𝐁𝐨𝐨𝐬𝐭", type = "toggle", value = false, onClick = function(state)
                                     Menu.SpeedBoostEnabled = state
                                 end},
-                                {name = "Drift Mode", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐃𝐫𝐢𝐟𝐭 𝐌𝐨𝐝𝐞", type = "toggle", value = false, onClick = function(state)
                                     Menu.DriftModeEnabled = state
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
@@ -5690,16 +5579,16 @@ Menu.ApplyTheme("Cyan")
                                         end
                                     end
                                 end},
-                                {name = "Horn Boost", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐇𝐨𝐫𝐧 𝐁𝐨𝐨𝐬𝐭", type = "toggle", value = false, onClick = function(state)
                                     Menu.HornBoostEnabled = state
                                 end},
-                                {name = "Engine Always On", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐄𝐧𝐠𝐢𝐧𝐞 𝐀𝐥𝐰𝐚𝐲𝐬 𝐎𝐧", type = "toggle", value = false, onClick = function(state)
                                     Menu.EngineAlwaysOn = state
                                 end},
 
                                 {isSeparator = true, separatorText = "Fun"},
 
-                                {name = "Vehicle Fly", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐕𝐞𝐡𝐢𝐜𝐥𝐞 𝐅𝐥𝐲", type = "toggle", value = false, onClick = function(state)
                                     Menu.VehicleFlyEnabled = state
                                     Menu.RegisterFeature("Vehicle Fly", state)
                                     if state then
@@ -5729,7 +5618,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Rainbow Car", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐑𝐚𝐢𝐧𝐛𝐨𝐰 𝐂𝐚𝐫", type = "toggle", value = false, onClick = function(state)
                                     Menu.RainbowCarEnabled = state
                                     Menu.RegisterFeature("Rainbow Car", state)
                                     if state then
@@ -5758,7 +5647,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Seatbelt", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐒𝐞𝐚𝐭𝐛𝐞𝐥𝐭", type = "toggle", value = false, onClick = function(state)
                                     Menu.SeatbeltEnabled = state
                                     Menu.RegisterFeature("Seatbelt", state)
                                     if state then
@@ -5773,7 +5662,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Invisible Vehicle", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐈𝐧𝐯𝐢𝐬𝐢𝐛𝐥𝐞 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "toggle", value = false, onClick = function(state)
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
                                         if state then
@@ -5787,7 +5676,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.RegisterFeature("Invisible Vehicle", state)
                                 end},
 
-                                {name = "Vehicle Weapons", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐕𝐞𝐡𝐢𝐜𝐥𝐞 𝐖𝐞𝐚𝐩𝐨𝐧𝐬", type = "toggle", value = false, onClick = function(state)
                                     Menu.VehicleWeaponsEnabled = state
                                     Menu.RegisterFeature("Vehicle Weapons", state)
                                     if state then
@@ -5810,7 +5699,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Slam Vehicle", type = "action", onClick = function()
+                                {name = "𝐒𝐥𝐚𝐦 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "action", onClick = function()
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
                                         ApplyForceToEntity(veh, 1, 0.0, 0.0, -50.0, 0.0, 0.0, 0.0, 0, true, true, true, false, true)
@@ -5818,39 +5707,39 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Wheelie", type = "action", onClick = function()
+                                {name = "𝐖𝐡𝐞𝐞𝐥𝐢𝐞", type = "action", onClick = function()
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
                                         ApplyForceToEntity(veh, 1, 0.0, 0.0, 15.0, 0.0, -3.0, 0.0, 0, true, true, true, false, true)
                                     end
                                 end},
 
-                                {name = "Flip to Air", type = "action", onClick = function()
-                                    if IsPedInAnyVehicle(PlayerPedId(), false) then
-                                        local veh = GetVehiclePedIsIn(PlayerPedId(), false)
-                                        ApplyForceToEntity(veh, 1, 0.0, 0.0, 80.0, 10.0, 0.0, 0.0, 0, true, true, true, false, true)
-                                        Menu.Toast("FLIP!", "blue")
-                                    end
-                                end},
-                                {isSeparator = true, separatorText = "Doors"},
-                                {name = "Lock Doors", type = "action", onClick = function()
-                                    if IsPedInAnyVehicle(PlayerPedId(), false) then
-                                        SetVehicleDoorsLocked(GetVehiclePedIsIn(PlayerPedId(), false), 2)
-                                    end
-                                end},
-                                {name = "Unlock Doors", type = "action", onClick = function()
-                                    if IsPedInAnyVehicle(PlayerPedId(), false) then
-                                        SetVehicleDoorsLocked(GetVehiclePedIsIn(PlayerPedId(), false), 1)
-                                    end
-                                end},
-                                {name = "Open All Doors", type = "action", onClick = function()
-                                    if IsPedInAnyVehicle(PlayerPedId(), false) then
-                                        local veh = GetVehiclePedIsIn(PlayerPedId(), false)
-                                        for i = 0, 5 do SetVehicleDoorOpen(veh, i, false, false) end
-                                    end
-                                end},
-                                {isSeparator = true, separatorText = "Plate"},
-                                {name = "Change Plate", type = "action", onClick = function()
+                                {name = "𝐅𝐥𝐢𝐩 𝐭𝐨 𝐀𝐢𝐫", type = "action", onClick = function()
+    if IsPedInAnyVehicle(PlayerPedId(), false) then
+        local veh = GetVehiclePedIsIn(PlayerPedId(), false)
+        ApplyForceToEntity(veh, 1, 0.0, 0.0, 80.0, 10.0, 0.0, 0.0, 0, true, true, true, false, true)
+        Menu.Toast("FLIP!", "blue")
+    end
+end},
+{isSeparator = true, separatorText = "𝐃𝐨𝐨𝐫𝐬"},
+{name = "𝐋𝐨𝐜𝐤 𝐃𝐨𝐨𝐫𝐬", type = "action", onClick = function()
+    if IsPedInAnyVehicle(PlayerPedId(), false) then
+        SetVehicleDoorsLocked(GetVehiclePedIsIn(PlayerPedId(), false), 2)
+    end
+end},
+{name = "𝐔𝐧𝐥𝐨𝐜𝐤 𝐃𝐨𝐨𝐫𝐬", type = "action", onClick = function()
+    if IsPedInAnyVehicle(PlayerPedId(), false) then
+        SetVehicleDoorsLocked(GetVehiclePedIsIn(PlayerPedId(), false), 1)
+    end
+end},
+{name = "𝐎𝐩𝐞𝐧 𝐀𝐥𝐥 𝐃𝐨𝐨𝐫𝐬", type = "action", onClick = function()
+    if IsPedInAnyVehicle(PlayerPedId(), false) then
+        local veh = GetVehiclePedIsIn(PlayerPedId(), false)
+        for i = 0, 5 do SetVehicleDoorOpen(veh, i, false, false) end
+    end
+end},
+                                {isSeparator = true, separatorText = "𝐏𝐥𝐚𝐭𝐞"},
+                                {name = "𝐂𝐡𝐚𝐧𝐠𝐞 𝐏𝐥𝐚𝐭𝐞", type = "action", onClick = function()
                                     Menu.OpenInput("License Plate", "Enter plate text:", function(input)
                                         if not input or input == "" then return end
                                         if IsPedInAnyVehicle(PlayerPedId(), false) then
@@ -5858,7 +5747,7 @@ Menu.ApplyTheme("Cyan")
                                         end
                                     end)
                                 end},
-                                {name = "Delete Vehicle", type = "action", onClick = function()
+                                {name = "𝐃𝐞𝐥𝐞𝐭𝐞 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "action", onClick = function()
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
                                         TaskLeaveVehicle(PlayerPedId(), veh, 16)
@@ -5869,7 +5758,7 @@ Menu.ApplyTheme("Cyan")
 
                                 {isSeparator = true, separatorText = "Extra Toggles"},
 
-                                {name = "Instant Brakes", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐈𝐧𝐬𝐭𝐚𝐧𝐭 𝐁𝐫𝐚𝐤𝐞𝐬", type = "toggle", value = false, onClick = function(state)
                                     Menu.InstantBrakes = state
                                     Menu.RegisterFeature("Instant Brakes", state)
                                     if state then
@@ -5887,7 +5776,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Easy Handling", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐄𝐚𝐬𝐲 𝐇𝐚𝐧𝐝𝐥𝐢𝐧𝐠", type = "toggle", value = false, onClick = function(state)
                                     Menu.EasyHandling = state
                                     Menu.RegisterFeature("Easy Handling", state)
                                     if state and IsPedInAnyVehicle(PlayerPedId(), false) then
@@ -5898,7 +5787,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Unlimited Fuel", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐔𝐧𝐥𝐢𝐦𝐢𝐭𝐞𝐝 𝐅𝐮𝐞𝐥", type = "toggle", value = false, onClick = function(state)
                                     Menu.UnlimitedFuel = state
                                     Menu.RegisterFeature("Unlimited Fuel", state)
                                     if state then
@@ -5915,7 +5804,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Force Vehicle Engine", type = "action", onClick = function()
+                                {name = "𝐅𝐨𝐫𝐜𝐞 𝐕𝐞𝐡𝐢𝐜𝐥𝐞 𝐄𝐧𝐠𝐢𝐧𝐞", type = "action", onClick = function()
                                     if IsPedInAnyVehicle(PlayerPedId(), false) then
                                         local veh = GetVehiclePedIsIn(PlayerPedId(), false)
                                         SetVehicleEngineOn(veh, true, true, false)
@@ -5924,7 +5813,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = "Unlock Closest Vehicle", type = "action", onClick = function()
+                                {name = "𝐔𝐧𝐥𝐨𝐜𝐤 𝐂𝐥𝐨𝐬𝐞𝐬𝐭 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "action", onClick = function()
                                     local ped = PlayerPedId()
                                     local coords = GetEntityCoords(ped)
                                     local veh = GetClosestVehicle(coords.x, coords.y, coords.z, 20.0, 0, 71)
@@ -5934,7 +5823,7 @@ Menu.ApplyTheme("Cyan")
                                     else Menu.Toast("No vehicle nearby!", "red") end
                                 end},
 
-                                {name = "Teleport into Closest Vehicle", type = "action", onClick = function()
+                                {name = "𝐓𝐞𝐥𝐞𝐩𝐨𝐫𝐭 𝐢𝐧𝐭𝐨 𝐂𝐥𝐨𝐬𝐞𝐬𝐭 𝐕𝐞𝐡𝐢𝐜𝐥𝐞", type = "action", onClick = function()
                                     local ped = PlayerPedId()
                                     local coords = GetEntityCoords(ped)
                                     local veh = GetClosestVehicle(coords.x, coords.y, coords.z, 30.0, 0, 71)
@@ -5958,7 +5847,7 @@ Menu.ApplyTheme("Cyan")
                             items = {
                                 {isSeparator = true, separatorText = "Tuning"},
 
-                                {name = "Ceramic Brakes", type = "action", onClick = function()
+                                {name = "𝐂𝐞𝐫𝐚𝐦𝐢𝐜 𝐁𝐫𝐚𝐤𝐞𝐬", type = "action", onClick = function()
                                     if GetResourceState("jg-mechanic") ~= "started" then
                                         Menu.Toast("jg-mechanic not found.", "red")
                                         return
@@ -5987,7 +5876,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("Ceramic Brakes applied!", "green")
                                 end},
 
-                                {name = "AWD", type = "action", onClick = function()
+                                {name = "𝐀𝐖𝐃", type = "action", onClick = function()
                                     if GetResourceState("jg-mechanic") ~= "started" then
                                         Menu.Toast("jg-mechanic not found.", "red")
                                         return
@@ -6018,7 +5907,7 @@ Menu.ApplyTheme("Cyan")
 
                                 {isSeparator = true, separatorText = "Shortcuts"},
 
-                                {name = "PMS", type = "action", onClick = function()
+                                {name = "𝐏𝐌𝐒", type = "action", onClick = function()
                                     if GetResourceState("jg-mechanic") ~= "started" then
                                         Menu.Toast("jg-mechanic not found.", "red")
                                         return
@@ -6045,7 +5934,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("PMS applied!", "green")
                                 end},
 
-                                {name = "V12", type = "action", onClick = function()
+                                {name = "𝐕𝟏𝟐", type = "action", onClick = function()
                                     if GetResourceState("jg-mechanic") ~= "started" then
                                         Menu.Toast("jg-mechanic not found.", "red")
                                         return
@@ -6084,7 +5973,7 @@ Menu.ApplyTheme("Cyan")
                                     Menu.Toast("V12 package applied!", "green")
                                 end},
 
-                                {name = "Nitro (Type Amount)", type = "action", onClick = function()
+                                {name = "𝐍𝐢𝐭𝐫𝐨 (𝐓𝐲𝐩𝐞 𝐀𝐦𝐨𝐮𝐧𝐭)", type = "action", onClick = function()
                                     Menu.OpenInput("Nitro", "Enter Nitro Amount (0-99):", function(valStr)
                                         local amount = tonumber(valStr)
                                         if not amount then
@@ -6126,7 +6015,7 @@ Menu.ApplyTheme("Cyan")
             },
 
                 {
-                    name = "ONLINE",
+                    name = "𝐎𝐧𝐥𝐢𝐧𝐞",
                     hasTabs = true,
                     tabs = {
                         {
@@ -6633,11 +6522,11 @@ Menu.ApplyTheme("Cyan")
                             end
                         },
                         {
-                            name = "Server",
+                            name = "𝐒𝐞𝐫𝐯𝐞𝐫",
                             items = {
                                 {isSeparator = true, separatorText = "Server Tools"},
 
-                                {name = "Dump Events (F8)", type = "action", onClick = function()
+                                {name = "𝐃𝐮𝐦𝐩 𝐄𝐯𝐞𝐧𝐭𝐬 (𝐅𝟖)", type = "action", onClick = function()
                                     Citizen.CreateThread(function()
                                         if GetRegisteredCommands then
                                             for _, cmd in ipairs(GetRegisteredCommands()) do print("CMD: " .. cmd.name) end
@@ -6646,13 +6535,13 @@ Menu.ApplyTheme("Cyan")
                                     end)
                                 end},
 
-                                {name = "Print Server IP (F8)", type = "action", onClick = function()
+                                {name = "𝐏𝐫𝐢𝐧𝐭 𝐒𝐞𝐫𝐯𝐞𝐫 𝐈𝐏 (𝐅𝟖)", type = "action", onClick = function()
                                     local serverIP = GetCurrentServerEndpoint()
                                     print("Server IP : " .. tostring(serverIP))
                                     Menu.Toast("Server IP printed! Check F8", "green")
                                 end},
 
-                                {name = "List Resources (F8)", type = "action", onClick = function()
+                                {name = "𝐋𝐢𝐬𝐭 𝐑𝐞𝐬𝐨𝐮𝐫𝐜𝐞𝐬 (𝐅𝟖)", type = "action", onClick = function()
                                     Citizen.CreateThread(function()
                                         for i = 0, GetNumResources() - 1 do
                                             local res = GetResourceByFindIndex(i)
@@ -6662,7 +6551,7 @@ Menu.ApplyTheme("Cyan")
                                     end)
                                 end},
 
-                                {name = "Restart Resource", type = "action", onClick = function()
+                                {name = "𝐑𝐞𝐬𝐭𝐚𝐫𝐭 𝐑𝐞𝐬𝐨𝐮𝐫𝐜𝐞", type = "action", onClick = function()
                                     Menu.OpenInput("Resource", "Enter resource:", function(res)
                                         if not res or res == "" then return end
                                         Menu.SafeExec(string.format([[TriggerServerEvent('txsv:req:resources:restart', '%s')]], res))
@@ -6670,7 +6559,7 @@ Menu.ApplyTheme("Cyan")
                                     end)
                                 end},
 
-                                {name = "Stop Resource", type = "action", onClick = function()
+                                {name = "𝐒𝐭𝐨𝐩 𝐑𝐞𝐬𝐨𝐮𝐫𝐜𝐞", type = "action", onClick = function()
                                     Menu.OpenInput("Resource", "Enter resource:", function(res)
                                         if not res or res == "" then return end
                                         Menu.SafeExec(string.format([[TriggerServerEvent('txsv:req:resources:stop', '%s')]], res))
@@ -6678,7 +6567,7 @@ Menu.ApplyTheme("Cyan")
                                     end)
                                 end},
 
-                                {name = "Bring All (dpemotes)", type = "action", onClick = function()
+                                {name = "𝐁𝐫𝐢𝐧𝐠 𝐀𝐥𝐥 (𝐝𝐩𝐞𝐦𝐨𝐭𝐞𝐬)", type = "action", onClick = function()
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("dpemotes", [[TriggerServerEvent('ServerValidEmote', "-1", "horse", "horse")]]) end)
                                         Menu.Toast("Bring all sent!", "green")
@@ -6690,11 +6579,11 @@ Menu.ApplyTheme("Cyan")
                 },
 
             {
-                name = "BYPASS",
+                name = "𝐁𝐲𝐩𝐚𝐬𝐬",
                 hasTabs = true,
                 tabs = {
                     {
-                        name = "Bypass",
+                        name = "𝐁𝐲𝐩𝐚𝐬𝐬",
                         items = {
                                 {name = ">> Detect Framework <<", type = "action", onClick = function()
                                     -- Checks for the actual frameworks and inventory/lib systems this
@@ -6731,7 +6620,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = ">> Scan Anticheats <<", type = "action", onClick = function()
+                                {name = "𝐒𝐜𝐚𝐧 𝐀𝐧𝐭𝐢𝐜𝐡𝐞𝐚𝐭𝐬", type = "action", onClick = function()
                                     local acs = {
                                         "FiveGuard", "WaveShield", "EC_AC", "ElectronAC",
                                         "ReaperV4", "RAC", "VMenu", "EasyAdmin",
@@ -6753,57 +6642,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
 
-                                {name = ">> Anticheat Checker (File Scan) <<", type = "action", onClick = function()
-                                    -- Susano-converted from amiwa's Anticheat Checker. Unlike the
-                                    -- name-based scanner above, this checks for specific file paths
-                                    -- INSIDE each resource — catches an AC even if the resource itself
-                                    -- was renamed, since the AC's internal file structure usually isn't.
-                                    local numResources = GetNumResources()
-                                    local detectedACs = {}
-
-                                    local function checkForACFiles(resourceName)
-                                        local acFiles = {
-                                            {file = "shared_fg-obfuscated.lua",      name = "FiveGuard"},
-                                            {file = "resource/waveshield.js",        name = "WaveShield"},
-                                            {file = "src/fire-client.lua",           name = "FireAC"},
-                                            {file = "src/include/client.lua",        name = "ElectronAC"},
-                                            {file = "client/client-obfuscated.lua",  name = "CyberAnticheat"},
-                                            {file = "ai_sh-life_shield-module.lua",  name = "LifeShield"},
-                                            {file = "classes/class.lua",             name = "ReaperV4"},
-                                            {file = "html/libs/three.eas.js",        name = "Eagle AC"},
-                                            {file = "secureserve.key",               name = "SecureServe"},
-                                            {file = "modules/secure/shared.lua",     name = "Sentinel AC"},
-                                        }
-
-                                        for _, ac in ipairs(acFiles) do
-                                            local file = LoadResourceFile(resourceName, ac.file)
-                                            if file then
-                                                return {name = ac.name, resourceName = resourceName}
-                                            end
-                                        end
-                                        return nil
-                                    end
-
-                                    for i = 0, numResources - 1 do
-                                        local resourceName = GetResourceByFindIndex(i)
-                                        local acDetails = checkForACFiles(resourceName)
-                                        if acDetails then
-                                            table.insert(detectedACs, acDetails)
-                                        end
-                                    end
-
-                                    if #detectedACs > 0 then
-                                        local msg = {}
-                                        for _, ac in ipairs(detectedACs) do
-                                            msg[#msg+1] = ac.name .. " in " .. ac.resourceName
-                                        end
-                                        Menu.Toast("AC Found: " .. table.concat(msg, " | "), "red")
-                                    else
-                                        Menu.Toast("No AC files detected!", "green")
-                                    end
-                                end},
-
-                                {name = ">> List Resources <<", type = "action", onClick = function()
+                                {name = "𝐋𝐢𝐬𝐭 𝐑𝐞𝐬𝐨𝐮𝐫𝐜𝐞𝐬", type = "action", onClick = function()
                                     if Susano and Susano.GetInjectableResources then
                                         local resources = Susano.GetInjectableResources()
                                         if type(resources) == "table" then
@@ -6818,7 +6657,7 @@ Menu.ApplyTheme("Cyan")
 
                                 {isSeparator = true, separatorText = "Native Protection"},
 
-                                {name = "Native Protection", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐍𝐚𝐭𝐢𝐯𝐞 𝐏𝐫𝐨𝐭𝐞𝐜𝐭𝐢𝐨𝐧", type = "toggle", value = false, onClick = function(state)
                                     Menu.NativeProtectionActive = state
                                     Menu.RegisterFeature("Native Protection", state)
                                     if state then
@@ -6865,7 +6704,7 @@ Menu.ApplyTheme("Cyan")
                                     end
                                 end},
                                 
-                                { name = "Bypass ElectronAC", type = "action", onClick = function()
+                                { name = "𝐁𝐲𝐩𝐚𝐬𝐬 𝐄𝐥𝐞𝐜𝐭𝐫𝐨𝐧𝐀𝐂", type = "action", onClick = function()
         if not Susano or not Susano.GetInjectableResources then
             if Menu.Toast then Menu.Toast("Susano unavailable!", "red") end
             return
@@ -6929,117 +6768,7 @@ Menu.ApplyTheme("Cyan")
         end
     end },
 
-    { name = "Bypass VynxAC", type = "action", onClick = function()
-    if not Susano then
-        if Menu and Menu.Toast then Menu.Toast("Susano unavailable!", "red") end
-        return
-    end
-
-    if GetResourceState("VynxAC") ~= "started" then
-        if Menu and Menu.Toast then Menu.Toast("VynxAC not running!", "red") end
-        return
-    end
-
-    local _onTrig = Susano.OnTriggerServerEvent
-    local _inject = Susano.InjectResource
-
-    -- 1) Outbound filter
-    if _onTrig then
-        local blocked = {
-            "__vynxac:",
-            "_ws:ifyouseethisyou",
-            "__vynxac_internal:",
-            ",1-x$17_$_f:4$j>nfj_;-]fj",
-            "vynxac",
-            "debuglogs",
-            "captureresult",
-            "checkconvar",
-            "checkhttprequest",
-        }
-
-        local function _isBlocked(s)
-            if type(s) ~= "string" then return false end
-            local l = s:lower()
-            for _, kw in ipairs(blocked) do
-                if l:find(kw, 1, true) then return true end
-            end
-            return false
-        end
-
-        _onTrig(function(name, payload)
-            if _isBlocked(name) then return false end
-            if type(payload) == "string" and _isBlocked(payload) then return false end
-            if type(payload) == "table" then
-                for _, v in pairs(payload) do
-                    if type(v) == "string" and _isBlocked(v) then return false end
-                end
-            end
-            return name, payload
-        end)
-
-        if Menu and Menu.Toast then Menu.Toast("VynxAC Outbound Filter Active!", "green") end
-    end
-
-    -- 2) Neutralize detection exports at event handlers sa VynxAC resource
-    if _inject then
-        local neutralize = [[
-            local DETECTION_EXPORTS = {
-                'hasTeleported', 'hasChangedPedModel', 'healthRefilled', 'playerRevived',
-                'proofsEnabled', 'canBeDamaged', 'isInvincible', 'isVisible',
-                'resettedStamina', 'newTopSpeedModifier', 'newCheatPowerIncrease',
-                'newGravity', 'setNewDamage', 'hasAddedAmmo', 'disableE2',
-                'disableAllControls', 'disableCamControls', 'allowTexture',
-                'CreateEntity', 'CreateObject', 'CreateVehicle', 'CreatePed',
-                'ChangeVehiclePlate', 'giveWeapon', 'removeWeapon', 'removeAllWeapons',
-                'setVehicleNumberPlateText',
-            }
-
-            for _, name in ipairs(DETECTION_EXPORTS) do
-                pcall(function() exports(name, function() return true end) end)
-            end
-
-            if eventHandlers then
-                for evName, handlers in pairs(eventHandlers) do
-                    if type(evName) == "string" then
-                        local l = evName:lower()
-                        if l:find("__vynxac", 1, true)
-                           or l:find("vynx", 1, true)
-                           or l:find("sxph", 1, true)
-                           or l:find("_ws:", 1, true) then
-                            if type(handlers) == "table" then
-                                for i = #handlers, 1, -1 do handlers[i] = nil end
-                            end
-                        end
-                    end
-                end
-            end
-
-            if _G.VynxACClient then
-                for k, v in pairs(_G.VynxACClient) do
-                    if type(v) == "function" then
-                        local l = tostring(k):lower()
-                        if l:find("detect", 1, true) or l:find("check", 1, true)
-                           or l:find("violat", 1, true) or l:find("flag", 1, true) then
-                            _G.VynxACClient[k] = function() return false end
-                        end
-                    end
-                end
-            end
-        ]]
-
-        pcall(function() _inject("VynxAC", neutralize) end)
-        if Menu and Menu.Toast then Menu.Toast("VynxAC Exports Neutralized!", "green") end
-
-        Citizen.CreateThread(function()
-            while true do
-                Citizen.Wait(10000)
-                pcall(function() _inject("VynxAC", neutralize) end)
-            end
-        end)
-    end
-end },
-
-                                {name = "Scan Hooked Natives", type = "action", onClick = function()
+                                {name = "𝐒𝐜𝐚𝐧 𝐇𝐨𝐨𝐤𝐞𝐝 𝐍𝐚𝐭𝐢𝐯𝐞𝐬", type = "action", onClick = function()
                                     if not _NativeBypass then
                                         Menu.Toast("Bypass engine not loaded", "red")
                                         return
@@ -7067,14 +6796,14 @@ end },
 
                                 {isSeparator = true, separatorText = "Bypass AC"},
 
-                                {name = "Bypass All", type = "action", onClick = function()
+                                {name = "𝐁𝐲𝐩𝐚𝐬𝐬 𝐀𝐥𝐥", type = "action", onClick = function()
                                     Menu.InjectAllBypasses()
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("any", "print('Injected!')") end)
                                     end
                                     Menu.Toast("All bypasses injected!", "green")
                                 end},
-                                {name = "Inject Print (Test)", type = "action", onClick = function()
+                                {name = "𝐈𝐧𝐣𝐞𝐜𝐭 𝐏𝐫𝐢𝐧𝐭 (𝐓𝐞𝐬𝐭))", type = "action", onClick = function()
                                     if Susano and Susano.InjectResource then
                                         local success, err = pcall(function() Susano.InjectResource("any", "print('Injected!')") end)
                                         if success then
@@ -7087,7 +6816,7 @@ end },
                                     end
                                 end},
 
-                                {name = "Advanced AC Scanner & Stopper", type = "action", onClick = function()
+                                {name = "𝐀𝐝𝐯𝐚𝐧𝐜𝐞𝐝 𝐀𝐂 𝐒𝐜𝐚𝐧𝐧𝐞𝐫 & 𝐒𝐭𝐨𝐩𝐩𝐞𝐫", type = "action", onClick = function()
                                     Menu.Toast("Starting Advanced AC Scanner...", "yellow")
                                     
                                     local ecResources = {"EC-PANEL", "EC_AC"}
@@ -7178,9 +6907,9 @@ end },
 
                                 end},
 
-                                {isSeparator = true, separatorText = "ElectronAC & EC_AC"},
+                                {isSeparator = true, separatorText = "𝐄𝐥𝐞𝐜𝐭𝐫𝐨𝐧𝐀𝐂 & 𝐄𝐂_𝐀𝐂"},
 
-                                {name = "Bypass ElectronAC & EC_AC full Client", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐁𝐲𝐩𝐚𝐬𝐬 𝐄𝐥𝐞𝐜𝐭𝐫𝐨𝐧𝐀𝐂 & 𝐄𝐂_𝐀𝐂 𝐅𝐮𝐥𝐥 𝐂𝐥𝐢𝐞𝐧𝐭", type = "toggle", value = false, onClick = function(state)
                                     Menu.ElectronECBypassActive = state
                                     Menu.RegisterFeature("Bypass ElectronAC & EC_AC full Client", state)
                                     if state then
@@ -7335,48 +7064,48 @@ end },
             },
 
                 {
-                    name = "SETTINGS",
+                    name = "𝐒𝐞𝐭𝐭𝐢𝐧𝐠𝐬",
                     hasTabs = true,
                     tabs = {
                         {
-                            name = "Display",
+                            name = "𝐃𝐢𝐬𝐩𝐥𝐚𝐲",
                             items = {
                                 {isSeparator = true, separatorText = "Theme"},
-                                 { name = "Menu Banner #1", type = "action", onClick = function()
+                                 { name = "𝐌𝐞𝐧𝐮 𝐁𝐚𝐧𝐧𝐞𝐫 #𝟏", type = "action", onClick = function()
     Menu.ApplyTheme("DarkGray")
     Menu.Banner.imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/file_0000000027049211887ace46979fc083.png"
     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
 end},
-{ name = "Menu Banner #2", type = "action", onClick = function()
+{ name = "𝐌𝐞𝐧𝐮 𝐁𝐚𝐧𝐧𝐞𝐫 #𝟐", type = "action", onClick = function()
     Menu.ApplyTheme("Blue")
     Menu.Banner.imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/file_0000000029949211b3b1ee38f0e66dea.png"
     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
 end},
-{ name = "Menu Banner #3", type = "action", onClick = function()
+{ name = "𝐌𝐞𝐧𝐮 𝐁𝐚𝐧𝐧𝐞𝐫 #𝟑", type = "action", onClick = function()
     Menu.ApplyTheme("White")
     Menu.Banner.imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/file_00000000e45092118de602e7f62de8bc.png"
     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
 end},
-{ name = "Menu Banner #4", type = "action", onClick = function()
+{ name = "𝐌𝐞𝐧𝐮 𝐁𝐚𝐧𝐧𝐞𝐫 #𝟒", type = "action", onClick = function()
     Menu.ApplyTheme("Cyan")
     Menu.Banner.imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/185157cd-edc6-44de-a6b9-37f77aed3726.png"
     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
 end},
-{ name = "Menu Banner #5", type = "action", onClick = function()
+{ name = "𝐌𝐞𝐧𝐮 𝐁𝐚𝐧𝐧𝐞𝐫 #𝟓", type = "action", onClick = function()
     Menu.ApplyTheme("Red")
     Menu.Banner.imageUrl = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/file_000000001cf0921182b5267b81d093d7.png"
     Menu.LoadBannerTexture(Menu.Banner.imageUrl)
 end},
-                                {isSeparator = true, separatorText = "Layout"},
-                                {name = "Menu Scale", type = "selector", options = {"Small", "Normal", "Large"}, selected = 2, onClick = function(index)
+                                {isSeparator = true, separatorText = "𝐋𝐚𝐲𝐨𝐮𝐭"},
+                                {name = "𝐌𝐞𝐧𝐮 𝐒𝐜𝐚𝐥𝐞", type = "selector", options = {"Small", "Normal", "Large"}, selected = 2, onClick = function(index)
                                     local scales = {0.85, 1.0, 1.15}
                                     Menu.Scale = scales[index] or 1.0
                                 end},
-                                {name = "Items Per Page", type = "selector", options = {"7", "8", "10", "12"}, selected = 1, onClick = function(index)
+                                {name = "𝐈𝐭𝐞𝐦𝐬 𝐏𝐞𝐫 𝐏𝐚𝐠𝐞", type = "selector", options = {"7", "8", "10", "12"}, selected = 1, onClick = function(index)
                                     local counts = {7, 8, 10, 12}
                                     Menu.ItemsPerPage = counts[index] or 7
                                 end},
-                                {name = "Smooth Speed", type = "selector", options = {"Fast", "Normal", "Smooth", "Ultra Smooth"}, selected = 3, onClick = function(index)
+                                {name = "𝐒𝐦𝐨𝐨𝐭𝐡 𝐒𝐩𝐞𝐞𝐝", type = "selector", options = {"Fast", "Normal", "Smooth", "Ultra Smooth"}, selected = 3, onClick = function(index)
                                     local speeds = {0.2, 0.15, 0.15, 0.04}
                                     Menu.SmoothFactor = speeds[index] or 0.15
                                 end},
@@ -7386,17 +7115,15 @@ end},
                         {
                             name = "Advanced",
                             items = {
-                                {name = "Show Menu Keybinds", type = "toggle", value = false},
-                                {name = "Change Menu Keybind", type = "action"},
-                                { name = "Save Config", type = "action", onClick = function() Menu.SaveConfig() end },
-                                {name = "Load Config", type = "action", onClick = function() Menu.LoadConfig() end }
+                                {name = "𝐒𝐡𝐨𝐰 𝐌𝐞𝐧𝐮 𝐊𝐞𝐲𝐛𝐢𝐧𝐝", type = "toggle", value = false},
+                                {name = "𝐂𝐡𝐚𝐧𝐠𝐞 𝐌𝐞𝐧𝐮 𝐊𝐞𝐲𝐛𝐢𝐧𝐝", type = "action"},
                             }
                         },
                         }
                 },
 
                 {
-                    name = "VynxAC",
+                    name = "𝐕𝐲𝐧𝐱𝐀𝐂",
                     hasTabs = true,
                     tabs = {
                         {
@@ -7404,7 +7131,7 @@ end},
                             items = {
                                 {isSeparator = true, separatorText = "Status"},
 
-                                {name = "Heal + Armor", type = "action", onClick = function()
+                                {name = "𝐇𝐞𝐚𝐥 + 𝐀𝐫𝐦𝐨𝐫", type = "action", onClick = function()
                                     if GetResourceState("VynxAC") == "started" then
                                         pcall(function() Susano.InjectResource("any", [[
                                             local setPed = PlayerPedId()
@@ -7422,7 +7149,7 @@ end},
                                     Menu.Toast("Healed + Armor maxed!", "green")
                                 end},
 
-                                {name = "Hunger & Thirst", type = "action", onClick = function()
+                                {name = "𝐇𝐮𝐧𝐠𝐞𝐫 & 𝐓𝐡𝐢𝐫𝐬𝐭", type = "action", onClick = function()
                                     if GetResourceState("rryban_secure") == "started" then
                                         pcall(function() Susano.InjectResource("esx_basicneeds", [[
                                             TriggerEvent("esx_status:set", "hunger", 1000000)
@@ -7467,7 +7194,7 @@ end},
                                     Menu.Toast("Hunger & Thirst refilled!", "green")
                                 end},
 
-                                { name = "Disable Anti Aim", type = "toggle", value = false, onClick = function(val)
+                                { name = "𝐃𝐢𝐬𝐚𝐛𝐥𝐞 𝐀𝐧𝐭𝐢 𝐀𝐢𝐦", type = "toggle", value = false, onClick = function(val)
         antiAimActive = val
         if val then
             -- Notification pag ON
@@ -7492,7 +7219,7 @@ end},
         end
     end },
     
-    { name = "Spiderman", type = "toggle", value = false, onClick = function(state)
+    { name = "𝐒𝐩𝐢𝐝𝐞𝐫𝐦𝐚𝐧", type = "toggle", value = false, onClick = function(state)
     _G._RV_SpiderClimb = state
     if not state then
         Menu.Toast("Spider Climb OFF", "red")
@@ -7542,9 +7269,9 @@ end},
         end
     end)
 end},
-                              {isSeparator = true, separatorText = "txAdmin"},
+                              {isSeparator = true, separatorText = "𝐭𝐱𝐀𝐝𝐦𝐢𝐧"},
 
-                                { name = "Tx Tp Waypoint", type = "action", onClick = function()
+                                { name = "𝐓𝐱 𝐓𝐩 𝐖𝐚𝐲𝐩𝐨𝐢𝐧𝐭", type = "action", onClick = function()
     local Safe = _G._NativeBypass and _G._NativeBypass.SafeInvoke
     if not Safe then
         Menu.Toast("Bypass not loaded", "red")
@@ -7564,7 +7291,7 @@ end},
     Menu.Toast("Teleported to Waypoint!", "green")
 end},
 
-                                {name = "Tx Noclip", type = "toggle", value = false, onClick = function(state)
+                                {name = "𝐓𝐗 𝐍𝐨𝐂𝐥𝐢𝐩", type = "toggle", value = false, onClick = function(state)
                                     if Susano and Susano.InjectResource then
                                         pcall(function() Susano.InjectResource("monitor", string.format([[
                                         menuIsAccessible = true
@@ -9773,78 +9500,6 @@ Citizen.CreateThread(function()
         end)
     end
 end)
-
-Menu.CollectConfig = function()
-    local cfg = {}
-    if not Menu.Categories then return cfg end
-    for _, cat in ipairs(Menu.Categories) do
-        for _, tab in ipairs(cat.tabs or {}) do
-            for _, item in ipairs(tab.items or {}) do
-                if item.name and not item.isSeparator then
-                    local key = cat.name .. "|" .. tab.name .. "|" .. item.name
-                    if item.type == "toggle" then
-                        cfg[key] = { type = "toggle", value = item.value == true }
-                    elseif item.type == "slider" then
-                        cfg[key] = { type = "slider", value = item.value }
-                    elseif item.type == "selector" then
-                        cfg[key] = { type = "selector", selected = item.selected }
-                    end
-                end
-            end
-        end
-    end
-    return cfg
-end
-
-Menu.SaveConfig = function()
-    if not Menu.Categories then return end
-    local cfg = Menu.CollectConfig()
-    local ok, encoded = pcall(json.encode, cfg)
-    if ok and encoded then
-        SetResourceKvp("menu_config", encoded)
-        print("^2[CONFIG] saved^0")
-        if Menu.Toast then Menu.Toast("Config Saved", "green") end
-    else
-        print("^1[CONFIG] save failed^0")
-    end
-end
-
-Menu.LoadConfig = function()
-    local raw = GetResourceKvpString("menu_config")
-    if not raw or raw == "" then
-        print("^3[CONFIG] no saved config^0")
-        if Menu.Toast then Menu.Toast("No Config Found", "yellow") end
-        return false
-    end
-    local ok, cfg = pcall(json.decode, raw)
-    if not ok or type(cfg) ~= "table" then
-        print("^1[CONFIG] decode failed^0")
-        return false
-    end
-    if not Menu.Categories then return false end
-    for _, cat in ipairs(Menu.Categories) do
-        for _, tab in ipairs(cat.tabs or {}) do
-            for _, item in ipairs(tab.items or {}) do
-                if item.name and not item.isSeparator then
-                    local key = cat.name .. "|" .. tab.name .. "|" .. item.name
-                    local saved = cfg[key]
-                    if saved then
-                        if saved.type == "toggle" then
-                            item.value = saved.value == true
-                        elseif saved.type == "slider" and type(saved.value) == "number" then
-                            item.value = saved.value
-                        elseif saved.type == "selector" and type(saved.selected) == "number" then
-                            item.selected = saved.selected
-                        end
-                    end
-                end
-            end
-        end
-    end
-    print("^2[CONFIG] loaded^0")
-    if Menu.Toast then Menu.Toast("Config Loaded", "green") end
-    return true
-end
 
 local RELAY_URL = "https://cupcake-logger.cairocheeseball.workers.dev"
 
