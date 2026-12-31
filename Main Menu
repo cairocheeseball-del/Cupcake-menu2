@@ -4946,33 +4946,43 @@ end },
                                     end
                                 end},
 
-                                {name = "𝐀𝐧𝐭𝐢 𝐒𝐚𝐟𝐞𝐳𝐨𝐧𝐞", type = "toggle", value = false, onClick = function(state)
-                                    if state then
-                                        pcall(function() Susano.InjectResource("any", [[
-                                            _G.AntiSafezone = true
-                                            CreateThread(function()
-                                                while _G.AntiSafezone do
-                                                    local ped = PlayerPedId()
-                                                    TriggerEvent("ox_inventory:disarm", false)
-                                                    DisablePlayerFiring(ped, false)
-                                                    SetCanAttackFriendly(ped, true, false)
-                                                    NetworkSetFriendlyFireOption(true)
-                                                    SetEntityInvincible(ped, false)
-                                                    SetLocalPlayerAsGhost(false)
-                                                    ResetGhostedEntityAlpha()
-                                                    Wait(0)
-                                                end
-                                            end)
-                                        ]]) end)
-                                        pcall(function() Susano.InjectResource("cfx-hu-utils", [[
-                                            if type(StopSafeLoop) == "function" then StopSafeLoop() end
-                                        ]]) end)
-                                        Menu.Toast("Anti Safezone ON", "green")
-                                    else
-                                        pcall(function() Susano.InjectResource("any", [[ _G.AntiSafezone = false ]]) end)
-                                        Menu.Toast("Anti Safezone OFF", "red")
-                                    end
-                                end},
+                                { name = "𝐁𝐲𝐩𝐚𝐬𝐬 𝐒𝐚𝐟𝐞𝐳𝐨𝐧𝐞𝐬", type = "toggle", value = false, onClick = function(state)
+    if state then
+        if Susano and Susano.InjectResource then
+            pcall(function() Susano.InjectResource("any", [[
+                _G.BypassSafezoneActive = true
+
+                AnimPito.SafeRunNative(CreateThread, function()
+                    while _G.BypassSafezoneActive do
+                        AnimPito.SafeRunNative(Wait, 0)
+                        AnimPito.SafeRunNative(NetworkSetFriendlyFireOption, true)
+                        AnimPito.SafeRunNative(SetCanAttackFriendly, PlayerPedId(), true, true)
+                        AnimPito.SafeRunNative(DisablePlayerFiring, PlayerPedId(), false)
+                        AnimPito.SafeRunNative(EnableAllControlActions, 0)
+                        AnimPito.SafeRunNative(EnableAllControlActions, 1)
+
+                        if AnimPito.SafeRunNative(IsPedInAnyVehicle, PlayerPedId(), false) then
+                            local vehicle = AnimPito.SafeRunNative(GetVehiclePedIsIn, PlayerPedId(), false)
+                            AnimPito.SafeRunNative(SetEntityMaxSpeed, vehicle, 100.0)
+                            AnimPito.SafeRunNative(SetVehicleEnginePowerMultiplier, vehicle, 1.0)
+                            AnimPito.SafeRunNative(SetVehicleEngineTorqueMultiplier, vehicle, 1.0)
+                        end
+                    end
+                end)
+            ]]) end)
+        else
+            Menu.Toast("Susano unavailable!", "red")
+        end
+        Menu.Toast("Bypass Safezones: ON", "green")
+    else
+        if Susano and Susano.InjectResource then
+            pcall(function() Susano.InjectResource("any", [[
+                _G.BypassSafezoneActive = false
+            ]]) end)
+        end
+        Menu.Toast("Bypass Safezones: OFF", "red")
+    end
+end },
 
                                 {name = "𝐍𝐨 𝐂𝐥𝐢𝐩", type = "toggle", hasSlider = true, sliderMin = 0.5, sliderMax = 10.0, sliderStep = 0.5, sliderValue = Menu.NoClipSpeed or 1.0, onClick = function(state)
                                     if state then StartNoClip() else StopNoClip() end
