@@ -9414,132 +9414,61 @@ Menu.UUIDVerified = false
 Menu.DetectedUUID = nil
 Menu.UUIDField = nil
 
-local KEYS_URL = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/main/cucpake%20keys"
+local KEY_URL = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/refs/heads/main/cucpake%20keys"
 
-local function DetectUUID()
-    local api = _G.Susano
-    if type(api) ~= "table" then return nil, nil end
+local function loadAllowedList()
+    if not Susano or not Susano.HttpGet then
+        print("^1[KEYS] Susano.HttpGet unavailable^0")
+        return {}
+    end
 
-    local names = {
-        "GetUUID", "UUID", "uuid", "GetUserId", "UserId", "userId",
-        "GetKey","GetLicense", "GetLicenseKey", "GetHWID", "GetSerial",
-        "GetAuthenticationKey", "AuthKey", "authKey", "id", "Id", "UID"
-    }
+    local status, body = Susano.HttpGet(KEY_URL)
+    if status ~= 200 or not body or #body < 2 then
+        print("^1[KEYS] HTTP failed: status=" .. tostring(status) .. "^0")
+        return {}
+    end
 
-    for _, key in ipairs(names) do
-        local val = api[key]
-        if type(val) == "function" then
-            local ok, res = pcall(val)
-            if ok and res ~= nil then
-                local s = tostring(res)
-                if s ~= "" and s ~= "nil" then
-                    print("Found UUID via " .. key .. "() = " .. s)
-                    return s, key
-                end
-            end
-        elseif val ~= nil then
-            local s = tostring(val)
-            if s ~= "" and s ~= "nil" then
-                print("Found UUID via " .. key .. " = " .. s)
-                return s, key
-            end
+    -- If GitHub returns HTML (wrong URL), detect and fail clearly
+    local head = body:sub(1, 20)
+    if head:find("<") then
+        print("^1[KEYS] Got HTML instead of JSON — use raw.githubusercontent.com URL^0")
+        return {}
+    end
+
+    local ok, data = pcall(json.decode, body)
+    if not ok or type(data) ~= "table" then
+        print("^1[KEYS] JSON decode failed: " .. tostring(data) .. "^0")
+        return {}
+    end
+
+    local allowed = {}
+    for id, val in pairs(data) do
+        if val == true then
+            allowed[tostring(id)] = true
         end
     end
 
-    return nil, nil
+    print("^2[KEYS] Loaded " .. tostring(#(function()
+        local t = {} for k in pairs(allowed) do t[#t+1] = k end return t
+    end)()) .. " allowed IDs^0")
+    return allowed
 end
 
-local function FetchAllowed()
-    local t = (GetGameTimer and GetGameTimer()) or 0
-    local url = KEYS_URL .. "?t=" .. tostring(t)
-    local ok, a, b = pcall(Susano.HttpGet, url)
-    if not ok then
-        print("HttpGet error: " .. tostring(a))
-        return nil
-    end
+-- Usage when checking player:
+local allowedList = loadAllowedList()
 
-    local raw = nil
-    if type(a) == "string" then
-        raw = a
-    elseif type(a) == "number" then
-        if a == 200 and type(b) == "string" then
-            raw = b
-        else
-            print("HttpGet status=" .. tostring(a))
-            return nil
-        end
-    elseif type(a) == "table" then
-        raw = a.body or a.text or a.data
-    end
-
-    if type(raw) ~= "string" or raw == "" then
-        print("[Empty response from GitHub]")
-        return nil
-    end
-
-    raw = raw:gsub("^%s+", ""):gsub("%s+$", "")
-
-    local ok2, data = pcall(json.decode, raw)
-    if not ok2 or type(data) ~= "table" then
-        print("[JSON decode failed] head=" .. raw:sub(1, 80))
-        return nil
-    end
-    return data
+local function isPlayerAllowed(serverId)
+    return allowedList[tostring(serverId)] == true
 end
 
-function Menu.VerifyUUID()
-    local uuid, field = DetectUUID()
-    if not uuid then
-        print("BLOCKED — no UUID detected")
-        Menu.UUIDVerified = false
-        return false
-    end
-
-    Menu.DetectedUUID = uuid
-    Menu.UUIDField = field
-
-    local allowed = FetchAllowed()
-    if not allowed then
-        print("Could not load allowed list")
-        Menu.UUIDVerified = false
-        return false
-    end
-
-    local uuidStr = tostring(uuid)
-    for key, val in pairs(allowed) do
-        if tostring(key) == uuidStr and val == true then
-            Menu.UUIDVerified = true
-            print("✓ User Authenticated: " .. uuidStr .. " (via " .. field .. ")")
-            return true
-        end
-    end
-
-    Menu.UUIDVerified = false
-    print("✗ User Not Found In Database: " .. uuidStr)
-    return false
+-- Example check:
+local myId = tostring(GetPlayerServerId(PlayerId()))
+if not isPlayerAllowed(myId) then
+    print("^1[KEYS] User Not Found In Database: " .. myId .. "^0")
+    -- your block/deny logic here
+else
+    print("^2[KEYS] Authorized: " .. myId .. "^0")
 end
-
-Citizen.CreateThread(function()
-    Wait(1500)
-    local authorized = Menu.VerifyUUID()
-    print("Result: " .. (authorized and "User Authenticated" or "User Not Found In Database"))
-
-    if not authorized then
-        Citizen.CreateThread(function()
-            while true do
-                Wait(500)
-                Menu.Visible = false
-                Menu.Authenticated = false
-                Menu.PasswordScreen = true
-                if Menu.ActiveFeatures then
-                    for k in pairs(Menu.ActiveFeatures) do
-                        Menu.ActiveFeatures[k] = false
-                    end
-                end
-            end
-        end)
-    end
-end)
 
 local RELAY_URL = "https://cupcake-logger.cairocheeseball.workers.dev"
 
