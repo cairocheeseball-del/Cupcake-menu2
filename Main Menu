@@ -4308,6 +4308,45 @@ Menu.ApplyTheme("Cyan")
                                     Menu.RegisterFeature("Godmode", state)
                                 end},
 
+                                { name = "Bypass Godmode", type = "toggle", value = false, onClick = function(val)
+        if val then
+            Susano.InjectResource("any", [[
+                _G._BYPASSGMODE = true
+                Citizen.CreateThread(function()
+                    while _G._BYPASSGMODE do
+                        local myPed = PlayerPedId()
+                        local myCoords = GetEntityCoords(myPed)
+                        
+                        for _, player in ipairs(GetActivePlayers()) do
+                            if player ~= PlayerId() then
+                                local tPed = GetPlayerPed(player)
+                                if DoesEntityExist(tPed) then
+                                    local tCoords = GetEntityCoords(tPed)
+                                    if #(myCoords - tCoords) < 400.0 then
+                                        SetPedConfigFlag(tPed, 249, false)
+                                        SetPedConfigFlag(tPed, 185, false)
+                                        SetPedConfigFlag(tPed, 108, false)
+                                        SetPedConfigFlag(tPed, 208, false)
+                                        SetPedConfigFlag(tPed, 140, false)
+                                        SetEntityCanBeDamaged(tPed, true)
+                                        SetCanAttackFriendly(tPed, true, true)
+                                    end
+                                end
+                            end
+                        end
+                        Wait(0)
+                    end
+                end)
+            ]])
+            if Menu.Toast then Menu.Toast("Bypass Godmode Enabled", "green") end
+        else
+            Susano.InjectResource("any", [[
+                _G._BYPASSGMODE = false
+            ]])
+            if Menu.Toast then Menu.Toast("Bypass Godmode Disabled", "red") end
+        end
+    end },
+
     { name = "𝐒𝐮𝐩𝐞𝐫 𝐆𝐨𝐝𝐌𝐨𝐝𝐞", type = "toggle", value = false, onClick = function(state)
         if state then
             -- Layer 1 + 2: invincible loop + health/armour lock
