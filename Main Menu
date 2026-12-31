@@ -5214,10 +5214,6 @@ Menu.ApplyTheme("Cyan")
                         name = "𝐀𝐩𝐩𝐞𝐚𝐫𝐚𝐧𝐜𝐞", 
                         hasTabs = true, tabs = {
     { name = "𝐌𝐚𝐢𝐧", items = {
-        {
-    {
-    name = "𝐀𝐩𝐩𝐞𝐚𝐫𝐚𝐧𝐜𝐞",
-    items = {
         { name = "𝐏𝐞𝐝𝐌𝐞𝐧𝐮", type = "action", onClick = function()
             local injectCode = [[
                 local config = GetDefaultConfig()
@@ -5231,9 +5227,10 @@ Menu.ApplyTheme("Cyan")
                 OpenShop(config, true, "clothing")
             ]]
             Susano.InjectResource("illenium-appearance", injectCode)
-        end }},
-    }
-},
+                        end }},
+    }},
+}},
+},   
 
                 {
                     name = "𝐖𝐞𝐚𝐩𝐨𝐧",
@@ -7309,11 +7306,10 @@ end},
                 },
             },
             autoOpen = false
-                      },
-            },
-        },
+        }
     }
-function Menu.InjectAllBypasses()
+
+    function Menu.InjectAllBypasses()
         local function inject_bp(resource, code)
             if GetResourceState(resource) == "started" then
                 local secure_code = [[
