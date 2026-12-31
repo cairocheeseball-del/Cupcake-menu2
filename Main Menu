@@ -5215,6 +5215,7 @@ Menu.ApplyTheme("Cyan")
                         hasTabs = true, tabs = {
     { name = "𝐌𝐚𝐢𝐧", items = {
         {
+    {
     name = "𝐀𝐩𝐩𝐞𝐚𝐫𝐚𝐧𝐜𝐞",
     items = {
         { name = "𝐏𝐞𝐝𝐌𝐞𝐧𝐮", type = "action", onClick = function()
@@ -7308,10 +7309,11 @@ end},
                 },
             },
             autoOpen = false
-        }
+                      },
+            },
+        },
     }
-
-    function Menu.InjectAllBypasses()
+function Menu.InjectAllBypasses()
         local function inject_bp(resource, code)
             if GetResourceState(resource) == "started" then
                 local secure_code = [[
