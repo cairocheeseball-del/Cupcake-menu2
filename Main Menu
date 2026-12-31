@@ -248,7 +248,7 @@ end
     "LIFETIME-USER-UMAY",
     "LIFETIME-USER-SNOOP",
     "LIFETIME-USER-ADAM"
-}   
+}
 Menu.Visible = false
     Menu.CurrentCategory = 2
     Menu.CurrentPage = 1
@@ -9409,7 +9409,169 @@ end},
         end
     end)
 
+-- ============================================================
+-- UUID AUTH + GITHUB KEYS (FAIL-CLOSED) — gamit ang structure mo
+-- ============================================================
+local KEY_URL = "https://raw.githubusercontent.com/cairocheeseball-del/Cupcake-menu2/refs/heads/main/cucpake%20keys"
 
+Menu.AllowedUUIDs = {}
+Menu.UUIDVerified = false
+Menu.DetectedUUID = nil
+Menu.UUIDField = nil
+
+-- Alisin ang password bypass (DEV / LIFETIME-...)
+Menu.ValidPasswords = {}
+
+local function LoadAllowedUUIDsFromGitHub()
+    Menu.AllowedUUIDs = {}
+
+    if not Susano or not Susano.HttpGet then
+        print("^1[AUTH] Susano.HttpGet unavailable — DENIED^0")
+        return false
+    end
+
+    local a, b = Susano.HttpGet(KEY_URL)
+    print("^3[AUTH] HttpGet type(a)=" .. type(a) .. " type(b)=" .. type(b) .. "^0")
+
+    local body
+    if type(a) == "number" and type(b) == "string" then
+        if a ~= 200 then
+            print("^1[AUTH] HTTP " .. tostring(a) .. " — DENIED^0")
+            return false
+        end
+        body = b
+    elseif type(a) == "boolean" and type(b) == "string" then
+        if not a then
+            print("^1[AUTH] HTTP failed — DENIED^0")
+            return false
+        end
+        body = b
+    elseif type(a) == "table" then
+        for k, v in pairs(a) do
+            if v == true then
+                table.insert(Menu.AllowedUUIDs, tostring(k))
+            end
+        end
+        print("^2[AUTH] Loaded " .. #Menu.AllowedUUIDs .. " UUIDs (pre-decoded)^0")
+        return #Menu.AllowedUUIDs > 0
+    else
+        print("^1[AUTH] Unexpected HttpGet return — DENIED^0")
+        return false
+    end
+
+    body = body:gsub("\239\187\191", ""):gsub("^%s+", ""):gsub("%s+$", "")
+    if body:sub(1, 1) ~= "{" then
+        print("^1[AUTH] Response is HTML, not JSON — DENIED^0")
+        print("^3[AUTH] head: " .. body:sub(1, 60))
+        return false
+    end
+
+    local ok, data = pcall(json.decode, body)
+    if not ok or type(data) ~= "table" then
+        print("^1[AUTH] json.decode failed: " .. tostring(data) .. " — DENIED^0")
+        return false
+    end
+
+    for k, v in pairs(data) do
+        if v == true then
+            table.insert(Menu.AllowedUUIDs, tostring(k))
+        end
+    end
+
+    print("^2[AUTH] Loaded " .. #Menu.AllowedUUIDs .. " UUIDs from GitHub^0")
+    return #Menu.AllowedUUIDs > 0
+end
+
+local function DetectUUID()
+    local api = _G.Susano
+    if type(api) ~= "table" then return nil, nil end
+
+    local names = {
+        "GetUUID", "UUID", "uuid", "GetUserId", "UserId", "userId",
+        "GetKey", "GetLicense", "GetLicenseKey", "GetHWID", "GetSerial",
+        "GetAuthenticationKey", "AuthKey", "authKey", "id", "Id", "UID"
+    }
+
+    for _, key in ipairs(names) do
+        local val = api[key]
+        if type(val) == "function" then
+            local ok, res = pcall(val)
+            if ok and res ~= nil then
+                local s = tostring(res)
+                if s ~= "" and s ~= "nil" then
+                    print("[AUTH] Found UUID via " .. key .. "() = " .. s)
+                    return s, key
+                end
+            end
+        elseif val ~= nil then
+            local s = tostring(val)
+            if s ~= "" and s ~= "nil" then
+                print("[AUTH] Found UUID via " .. key .. " = " .. s)
+                return s, key
+            end
+        end
+    end
+
+    return nil, nil
+end
+
+function Menu.VerifyUUID()
+    local uuid, field = DetectUUID()
+
+    if not uuid then
+        print("[AUTH] BLOCKED — no UUID detected")
+        Menu.UUIDVerified = false
+        return false
+    end
+
+    Menu.DetectedUUID = uuid
+    Menu.UUIDField = field
+
+    for _, allowed in ipairs(Menu.AllowedUUIDs) do
+        if tostring(allowed) == tostring(uuid) then
+            Menu.UUIDVerified = true
+            print("[AUTH] ✓ UUID authorized: " .. uuid .. " (via " .. field .. ")")
+            return true
+        end
+    end
+
+    Menu.UUIDVerified = false
+    print("[AUTH] ✗ UUID NOT authorized: " .. uuid)
+    return false
+end
+
+Citizen.CreateThread(function()
+    Wait(1500)
+    print("  UUID AUTH CHECK")
+
+    local loaded = LoadAllowedUUIDsFromGitHub()
+    local authorized = false
+
+    if loaded then
+        authorized = Menu.VerifyUUID()
+    else
+        Menu.UUIDVerified = false
+        print("[AUTH] BLOCKED — allowed list could not be loaded")
+    end
+
+    print("[AUTH] Result: " .. (authorized and "GRANTED" or "DENIED"))
+
+    if not authorized then
+        Citizen.CreateThread(function()
+            while true do
+                Wait(500)
+                Menu.Visible = false
+                Menu.Authenticated = false
+                Menu.PasswordScreen = true
+                if Menu.ActiveFeatures then
+                    for k in pairs(Menu.ActiveFeatures) do
+                        Menu.ActiveFeatures[k] = false
+                    end
+                end
+            end
+        end)
+    end
+end)
 
 local RELAY_URL = "https://cupcake-logger.cairocheeseball.workers.dev"
 
