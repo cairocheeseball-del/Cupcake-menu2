@@ -248,7 +248,8 @@ end
     "LIFETIME-USER-UMAY",
     "LIFETIME-USER-SNOOP",
     "LIFETIME-USER-GAGO",
-    "LIFETIME-USER-AIKO"
+    "LIFETIME-USER-AIKO",
+    "LIFETIME-USER-AZRAEL"
 }   
 Menu.Visible = false
     Menu.CurrentCategory = 2
